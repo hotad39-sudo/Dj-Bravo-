@@ -1,0 +1,1836 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FlexiBee — Instant Personal Loan</title>
+  <link rel="stylesheet" href="./tailwind.generated.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Poppins:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #0f172a;
+      margin: 0;
+      padding: 0;
+    }
+    .font-script {
+      font-family: 'Dancing Script', Georgia, cursive;
+    }
+    .app-bg {
+      background:
+        radial-gradient(ellipse at 20% 10%, rgba(255,255,255,0.65) 0%, transparent 45%),
+        radial-gradient(ellipse at 82% 14%, rgba(255,255,255,0.55) 0%, transparent 42%),
+        radial-gradient(ellipse at 50% 24%, rgba(255,255,255,0.4) 0%, transparent 50%),
+        linear-gradient(180deg, #0ea5e9 0%, #38bdf8 30%, #bae6fd 56%, #cbd5e1 76%, #94a3b8 100%);
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.12);
+    }
+    .glass-soft {
+      background: rgba(255, 255, 255, 0.80);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Custom Range Slider */
+    input[type="range"].fb-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"].fb-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 9999px;
+      background: #0d9488;
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 8px rgba(13, 148, 136, 0.45);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"].fb-slider::-webkit-slider-thumb:active {
+      transform: scale(1.12);
+    }
+    input[type="range"].fb-slider::-moz-range-thumb {
+      width: 24px;
+      height: 24px;
+      border-radius: 9999px;
+      background: #0d9488;
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 8px rgba(13, 148, 136, 0.45);
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.8); background-color: #ccfbf1; border-color: #0d9488; }
+      60% { transform: scale(1.08); }
+      100% { transform: scale(1); }
+    }
+    .otp-pop {
+      animation: popIn 0.25s ease-out forwards;
+      border-color: #0d9488 !important;
+      box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.18);
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2.5px solid rgba(255,255,255,0.35);
+      border-top-color: #ffffff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: inline-block;
+    }
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.8); }
+    }
+    .pulse-dot {
+      animation: pulseDot 1s ease-in-out infinite;
+    }
+    .btn-gradient {
+      background: linear-gradient(90deg, #00b496 0%, #00a2c7 50%, #0087ff 100%);
+    }
+
+    /* Repayment screen: use the full mobile viewport, like the supplied reference. */
+    #repaymentDetailsScreen {
+      position: fixed !important;
+      inset: 0 !important;
+      width: 100vw !important;
+      height: 100vh !important;
+      height: 100dvh !important;
+      max-width: none !important;
+      z-index: 100 !important;
+      overflow: hidden !important;
+    }
+    #repaymentDetailsScreen #rdFullRows.hidden { display: none !important; }
+    #repaymentDetailsScreen #rdExtRows.hidden { display: none !important; }
+
+
+    /* Responsive full-screen fit: preserve the existing visual design while
+       adapting spacing and sizing to shorter/narrower phones. */
+    html, body {
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      overflow: hidden;
+      overscroll-behavior: none;
+    }
+    body {
+      min-height: 100dvh !important;
+      height: 100dvh !important;
+      display: flex;
+      align-items: stretch !important;
+      justify-content: center !important;
+    }
+    #appFrame {
+      width: min(100vw, 420px) !important;
+      height: 100dvh !important;
+      min-height: 0 !important;
+      max-height: 100dvh !important;
+      border-radius: 0 !important;
+      overflow: hidden !important;
+      flex: 0 0 auto;
+    }
+    #loginScreen, #mainApp {
+      min-height: 0 !important;
+      height: 100%;
+      overflow: hidden;
+    }
+    #mainApp > .flex-1 {
+      min-height: 0;
+    }
+    #repaymentDetailsScreen {
+      position: absolute !important;
+      inset: 0 !important;
+      height: 100% !important;
+      min-height: 0 !important;
+      overflow: hidden !important;
+    }
+    /* Compact vertical rhythm on short phones so primary screens fit without
+       changing the component order, colours, typography family, or styling. */
+    @media (max-height: 760px) {
+      #loginScreen { gap: 0.35rem; }
+      #loginScreen .py-8 { padding-top: 1rem !important; padding-bottom: 1rem !important; }
+      #loginScreen .mt-8 { margin-top: 1rem !important; }
+      #loginScreen .mb-8 { margin-bottom: 1rem !important; }
+      #mainApp .pb-24 { padding-bottom: 4.5rem !important; }
+      #repaymentDetailsScreen .pt-5 { padding-top: 0.65rem !important; }
+      #repaymentDetailsScreen .mb-5 { margin-bottom: 0.7rem !important; }
+      #repaymentDetailsScreen .py-4 { padding-top: 0.65rem !important; padding-bottom: 0.65rem !important; }
+      #repaymentDetailsScreen .p-4 { padding: 0.7rem !important; }
+      #repaymentDetailsScreen .text-\\[38px\\] { font-size: 2rem !important; }
+    }
+    @media (max-width: 360px) {
+      #appFrame { width: 100vw !important; }
+      #repaymentDetailsScreen .px-5 { padding-left: 0.85rem !important; padding-right: 0.85rem !important; }
+      #repaymentDetailsScreen .gap-4 { gap: 0.65rem !important; }
+    }
+
+
+    /* Slightly smaller typography on the repayment details page only. */
+    #repaymentDetailsScreen [class~="text-xs"] { font-size: 0.68rem !important; }
+    #repaymentDetailsScreen [class~="text-sm"] { font-size: 0.82rem !important; }
+    #repaymentDetailsScreen [class~="text-base"] { font-size: 0.9rem !important; }
+    #repaymentDetailsScreen [class~="text-lg"] { font-size: 1rem !important; }
+    #repaymentDetailsScreen [class~="text-xl"] { font-size: 1.12rem !important; }
+    #repaymentDetailsScreen [class~="text-2xl"] { font-size: 1.35rem !important; }
+    #repaymentDetailsScreen [class~="text-3xl"] { font-size: 1.65rem !important; }
+    #repaymentDetailsScreen [class~="text-4xl"] { font-size: 1.95rem !important; }
+    #repaymentDetailsScreen [class~="text-[38px]"] { font-size: 2.05rem !important; }
+
+
+    /* Slightly reduce typography app-wide without changing layout or spacing. */
+    body [class~="text-xs"] { font-size: 0.69rem !important; }
+    body [class~="text-sm"] { font-size: 0.805rem !important; }
+    body [class~="text-base"] { font-size: 0.92rem !important; }
+    body [class~="text-lg"] { font-size: 1.035rem !important; }
+    body [class~="text-xl"] { font-size: 1.15rem !important; }
+    body [class~="text-2xl"] { font-size: 1.38rem !important; }
+    body [class~="text-3xl"] { font-size: 1.725rem !important; }
+    body [class~="text-4xl"] { font-size: 2.07rem !important; }
+    body [class~="text-[9px]"] { font-size: 8.3px !important; }
+    body [class~="text-[10px]"] { font-size: 9.2px !important; }
+    body [class~="text-[11px]"] { font-size: 10.1px !important; }
+    body [class~="text-[26px]"] { font-size: 23.9px !important; }
+    body [class~="text-[30px]"] { font-size: 27.6px !important; }
+    body [class~="text-[36px]"] { font-size: 33.1px !important; }
+    body [class~="text-[38px]"] { font-size: 34.9px !important; }
+
+  
+
+    /* Reduce the already-compact typography by a further 20%; keep all layout metrics unchanged. */
+    body [class~="text-xs"] { font-size: 0.552rem !important; }
+    body [class~="text-sm"] { font-size: 0.644rem !important; }
+    body [class~="text-base"] { font-size: 0.736rem !important; }
+    body [class~="text-lg"] { font-size: 0.828rem !important; }
+    body [class~="text-xl"] { font-size: 0.92rem !important; }
+    body [class~="text-2xl"] { font-size: 1.104rem !important; }
+    body [class~="text-3xl"] { font-size: 1.38rem !important; }
+    body [class~="text-4xl"] { font-size: 1.656rem !important; }
+    body [class~="text-[9px]"] { font-size: 6.64px !important; }
+    body [class~="text-[10px]"] { font-size: 7.36px !important; }
+    body [class~="text-[11px]"] { font-size: 8.08px !important; }
+    body [class~="text-[26px]"] { font-size: 19.12px !important; }
+    body [class~="text-[30px]"] { font-size: 22.08px !important; }
+    body [class~="text-[36px]"] { font-size: 26.48px !important; }
+    body [class~="text-[38px]"] { font-size: 27.92px !important; }
+
+    #repaymentDetailsScreen [class~="text-xs"] { font-size: 0.544rem !important; }
+    #repaymentDetailsScreen [class~="text-sm"] { font-size: 0.656rem !important; }
+    #repaymentDetailsScreen [class~="text-base"] { font-size: 0.72rem !important; }
+    #repaymentDetailsScreen [class~="text-lg"] { font-size: 0.8rem !important; }
+    #repaymentDetailsScreen [class~="text-xl"] { font-size: 0.896rem !important; }
+    #repaymentDetailsScreen [class~="text-2xl"] { font-size: 1.08rem !important; }
+    #repaymentDetailsScreen [class~="text-3xl"] { font-size: 1.32rem !important; }
+    #repaymentDetailsScreen [class~="text-4xl"] { font-size: 1.56rem !important; }
+    #repaymentDetailsScreen [class~="text-[38px]"] { font-size: 1.64rem !important; }
+
+
+
+</style>
+</head>
+<body class="bg-slate-900 min-h-screen flex items-center justify-center sm:p-4">
+
+  <!-- Mobile App Shell -->
+  <div id="appFrame" class="relative w-full max-w-[420px] min-h-screen sm:min-h-[820px] sm:h-[844px] sm:rounded-[36px] overflow-hidden shadow-2xl app-bg flex flex-col">
+
+    <!-- Global Top Toast (SMS Notification & App Toasts) -->
+    <div id="smsToast" class="fixed sm:absolute top-3 left-3 right-3 z-50 bg-slate-900/95 text-white rounded-2xl shadow-2xl border border-slate-700/80 p-3.5 transition-all duration-300 -translate-y-44 opacity-0 pointer-events-none">
+      <div class="flex items-start gap-3">
+        <div class="w-9 h-9 rounded-xl bg-emerald-500 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
+          </svg>
+        </div>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-100">Messages</span>
+            <span class="text-[10px] text-slate-400">now</span>
+          </div>
+          <p class="text-[11px] text-slate-300 mt-0.5 leading-snug">
+            Your FlexiBee login OTP is <strong id="smsToastOtp" class="text-emerald-400 text-sm tracking-widest">------</strong>. Valid for 5 minutes.
+          </p>
+        </div>
+        <button type="button" id="closeSmsToastBtn" aria-label="Close notification" class="text-slate-400 hover:text-white text-lg leading-none px-1">&times;</button>
+      </div>
+    </div>
+
+    <div id="appToast" class="fixed sm:absolute top-4 left-4 right-4 z-50 hidden px-4 py-3 rounded-2xl text-xs font-semibold shadow-xl text-white text-center"></div>
+
+    <!-- ========================================================= -->
+    <!-- 1. LOGIN SCREEN (Visible by default — NO hidden class!)   -->
+    <!-- ========================================================= -->
+    <div id="loginScreen" class="flex-1 flex flex-col justify-between relative min-h-screen sm:min-h-0">
+      <!-- Decorative Clouds & Auto-Rickshaw Illustration -->
+      <div class="px-5 pt-6 pb-2 flex flex-col flex-1 justify-between">
+        <!-- Top Bar -->
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-sky-500 to-cyan-400 shadow-lg flex items-center justify-center relative border border-white/40">
+              <span class="text-white text-2xl font-black italic leading-none">F</span>
+              <span class="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-yellow-400 border-2 border-sky-600 flex items-center justify-center">
+                <span class="w-1.5 h-1.5 rounded-full bg-sky-900"></span>
+              </span>
+            </div>
+            <div>
+              <h1 class="text-2xl font-extrabold text-white leading-none drop-shadow">
+                Flexi<span class="text-yellow-300">Bee</span>
+              </h1>
+              <p class="text-[10px] font-medium text-white/95 tracking-wide mt-0.5">Support for every Step</p>
+            </div>
+          </div>
+
+          <button type="button" id="langToggleLogin" class="w-10 h-10 rounded-full bg-white shadow-md flex items-center justify-center text-xs font-extrabold text-sky-700 hover:bg-sky-50 active:scale-95 transition">
+            A/अ
+          </button>
+        </div>
+
+        <!-- Center Headline + Inline SVG Auto-Rickshaw -->
+        <div class="text-center my-4">
+          <h2 id="loginHeadline" class="text-[30px] font-extrabold text-white leading-tight drop-shadow-md">
+            हर कदम पर<br/><span class="text-yellow-300">आपके साथ</span>
+          </h2>
+          <p id="loginSubtext" class="text-xs font-semibold text-white/95 tracking-wider mt-1.5 drop-shadow">
+            तेज़ • आसान • भरोसेमंद
+          </p>
+
+          <!-- Clean Inline SVG Auto-Rickshaw -->
+          <div class="flex justify-center mt-4">
+            <svg class="w-56 h-32 drop-shadow-lg" viewBox="0 0 260 150" fill="none" aria-hidden="true">
+              <!-- Ground shadow -->
+              <ellipse cx="130" cy="136" rx="92" ry="8" fill="#334155" opacity="0.28"/>
+              <!-- Back body (green) -->
+              <path d="M52 72C52 54 66 44 86 44H156C174 44 188 54 194 72L204 108C204 114 198 118 190 118H56C48 118 44 112 46 104L52 72Z" fill="#059669"/>
+              <!-- Yellow roof canopy -->
+              <path d="M52 68C52 46 68 34 96 34H158C180 34 194 46 200 68H52Z" fill="#facc15"/>
+              <!-- Windshield frame -->
+              <path d="M148 52H186L194 76H148V52Z" fill="#e0f2fe" stroke="#1e293b" stroke-width="3"/>
+              <!-- Side passenger opening -->
+              <path d="M68 54H134V94H64L68 54Z" fill="#1e293b" opacity="0.82"/>
+              <!-- Friendly driver silhouette waving -->
+              <circle cx="110" cy="70" r="9" fill="#f59e0b"/>
+              <path d="M98 94C98 83 104 79 110 79C116 79 122 83 122 94" fill="#e2e8f0"/>
+              <!-- Yellow stripe -->
+              <rect x="48" y="92" width="150" height="8" rx="3" fill="#facc15"/>
+              <!-- Front cowl -->
+              <path d="M168 82H202L210 114H168V82Z" fill="#047857"/>
+              <!-- Headlight -->
+              <circle cx="204" cy="96" r="8" fill="#fef08a" stroke="#1e293b" stroke-width="2.5"/>
+              <!-- Wheels -->
+              <circle cx="82" cy="120" r="18" fill="#1e293b"/>
+              <circle cx="82" cy="120" r="8" fill="#cbd5e1"/>
+              <circle cx="182" cy="120" r="18" fill="#1e293b"/>
+              <circle cx="182" cy="120" r="8" fill="#cbd5e1"/>
+              <!-- Small number plate -->
+              <rect x="172" y="102" width="22" height="9" rx="2" fill="#facc15"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Login Card -->
+      <div class="bg-white/95 backdrop-blur-md rounded-t-[34px] px-6 pt-6 pb-6 shadow-[0_-10px_35px_rgba(15,23,42,0.18)]">
+        <!-- Mobile Entry Step -->
+        <div id="phoneStep">
+          <p class="text-[11px] font-extrabold tracking-wider text-slate-700 uppercase mb-3" data-i18n="enterMobileLabel">
+            ENTER YOUR MOBILE NUMBER
+          </p>
+
+          <div class="flex items-center gap-2.5 mb-3">
+            <div class="flex items-center gap-1.5 px-3.5 py-3.5 rounded-2xl border border-slate-200 bg-slate-50 text-sm font-bold text-slate-900 shrink-0">
+              <span aria-hidden="true">🇮🇳</span>
+              <span>+91</span>
+            </div>
+            <div class="flex-1 flex items-center rounded-2xl border border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-teal-600 focus-within:ring-2 focus-within:ring-teal-500/20 px-3.5 py-3 transition">
+              <input
+                type="tel"
+                id="mobileInput"
+                maxlength="10"
+                inputmode="numeric"
+                placeholder="00000 00000"
+                class="w-full bg-transparent outline-none text-base font-bold text-slate-900 tracking-wider placeholder:text-slate-400"
+              />
+              <svg class="w-5 h-5 text-sky-500 shrink-0 ml-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <rect x="7" y="2" width="10" height="20" rx="2"/>
+                <path stroke-linecap="round" d="M11 18h2"/>
+              </svg>
+            </div>
+          </div>
+
+          <p id="loginError" class="hidden text-xs font-semibold text-rose-600 mb-3"></p>
+
+          <button type="button" id="loginBtn" class="w-full py-4 rounded-full btn-gradient text-white font-bold text-base shadow-[0_10px_24px_rgba(0,145,220,0.35)] hover:brightness-105 active:scale-[0.98] transition flex items-center justify-center gap-2 mb-4">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+            </svg>
+            <span data-i18n="loginSecurelyBtn">Login securely</span>
+          </button>
+
+          <label class="flex items-start gap-2.5 text-[11px] text-slate-600 leading-relaxed cursor-pointer mb-5">
+            <input type="checkbox" id="termsCheck" checked class="mt-0.5 w-4 h-4 accent-teal-600 rounded shrink-0" />
+            <span>
+              By continuing, you agree to our
+              <span class="text-teal-700 font-semibold underline">Terms of Service</span> &amp;
+              <span class="text-teal-700 font-semibold underline">Privacy Policy</span>
+            </span>
+          </label>
+        </div>
+
+        <!-- Auto-OTP Step -->
+        <div id="otpStep" class="hidden">
+          <div class="flex items-center justify-between mb-2">
+            <p class="text-sm font-extrabold text-slate-900" data-i18n="verifyOtpTitle">Verify OTP</p>
+            <button type="button" id="changeNumberBtn" class="text-xs font-bold text-teal-600 hover:underline">Change</button>
+          </div>
+          <p class="text-xs text-slate-600 mb-3">
+            OTP sent to <strong id="otpPhoneDisplay" class="text-slate-900">+91 98045 04621</strong>
+          </p>
+
+          <!-- Live Auto-Read Status Pill -->
+          <div id="autoOtpPill" class="flex items-center justify-center gap-2 px-3 py-2 rounded-full bg-teal-50 border border-teal-200 text-teal-700 text-[11px] font-bold mb-4">
+            <span id="autoOtpDot" class="w-2 h-2 rounded-full bg-teal-500 pulse-dot"></span>
+            <span id="autoOtpText">Auto-reading SMS OTP...</span>
+          </div>
+
+          <!-- 6 OTP Boxes -->
+          <div class="grid grid-cols-6 gap-2 mb-4" id="otpBoxGroup">
+            <input type="text" inputmode="numeric" maxlength="1" class="otp-box h-12 text-center text-lg font-extrabold text-slate-900 bg-slate-50 border-2 border-slate-200 rounded-xl outline-none transition" />
+            <input type="text" inputmode="numeric" maxlength="1" class="otp-box h-12 text-center text-lg font-extrabold text-slate-900 bg-slate-50 border-2 border-slate-200 rounded-xl outline-none transition" />
+            <input type="text" inputmode="numeric" maxlength="1" class="otp-box h-12 text-center text-lg font-extrabold text-slate-900 bg-slate-50 border-2 border-slate-200 rounded-xl outline-none transition" />
+            <input type="text" inputmode="numeric" maxlength="1" class="otp-box h-12 text-center text-lg font-extrabold text-slate-900 bg-slate-50 border-2 border-slate-200 rounded-xl outline-none transition" />
+            <input type="text" inputmode="numeric" maxlength="1" class="otp-box h-12 text-center text-lg font-extrabold text-slate-900 bg-slate-50 border-2 border-slate-200 rounded-xl outline-none transition" />
+            <input type="text" inputmode="numeric" maxlength="1" class="otp-box h-12 text-center text-lg font-extrabold text-slate-900 bg-slate-50 border-2 border-slate-200 rounded-xl outline-none transition" />
+          </div>
+
+          <p id="otpError" class="hidden text-xs font-semibold text-rose-600 text-center mb-3"></p>
+
+          <button type="button" id="verifyOtpBtn" class="w-full py-3.5 rounded-full btn-gradient text-white font-bold text-sm shadow-lg hover:brightness-105 active:scale-[0.98] transition flex items-center justify-center gap-2 mb-3">
+            <span>Verify &amp; Login</span>
+          </button>
+
+          <div class="text-center text-xs text-slate-500 mb-4">
+            <span id="resendTimerWrap">Resend OTP in <strong id="resendCountdown" class="text-slate-800">00:30</strong></span>
+            <button type="button" id="resendOtpBtn" class="hidden text-teal-600 font-bold hover:underline">Resend OTP</button>
+          </div>
+        </div>
+
+        <!-- 3 Trust Badges -->
+        <div class="grid grid-cols-3 pt-3.5 border-t border-slate-200 text-center">
+          <div class="flex flex-col items-center px-1">
+            <svg class="w-5 h-5 text-slate-700 mb-1" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 10l9-6 9 6M4 10h16v10H4zM8 14v3M12 14v3M16 14v3"/>
+            </svg>
+            <span class="text-[9px] font-bold text-slate-700 leading-tight">RBI Compliant<br/>Partner</span>
+          </div>
+          <div class="flex flex-col items-center px-1 border-x border-slate-200">
+            <svg class="w-5 h-5 text-emerald-600 mb-1" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4"/>
+            </svg>
+            <span class="text-[9px] font-bold text-slate-700 leading-tight">Data<br/>Protected</span>
+          </div>
+          <div class="flex flex-col items-center px-1">
+            <svg class="w-5 h-5 text-indigo-600 mb-1" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <rect x="5" y="11" width="14" height="10" rx="2"/>
+              <path stroke-linecap="round" d="M8 11V7a4 4 0 018 0v4"/>
+            </svg>
+            <span class="text-[9px] font-bold text-slate-700 leading-tight">Bank-Grade<br/>Security</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- 2. MAIN APP SHELL (Home / Loans / My)                     -->
+    <!-- ========================================================= -->
+    <div id="mainApp" class="hidden flex-1 flex flex-col relative min-h-screen sm:min-h-0">
+
+      <!-- Scrollable Tab Area -->
+      <div class="flex-1 overflow-y-auto no-scrollbar pb-24">
+
+        <!-- TAB A: HOME DASHBOARD -->
+        <section id="homeTab" class="px-4 pt-5 pb-4">
+          <!-- Header -->
+          <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center gap-2">
+              <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-cyan-400 shadow-md flex items-center justify-center relative border border-white/40">
+                <span class="text-white text-xl font-black italic leading-none">F</span>
+                <span class="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-yellow-400 border-2 border-sky-600"></span>
+              </div>
+              <div>
+                <h1 class="text-xl font-extrabold text-white leading-none drop-shadow">Flexi<span class="text-yellow-300">Bee</span></h1>
+                <p class="text-[9px] text-white/95 font-medium mt-0.5">Support for every Step</p>
+              </div>
+            </div>
+            <button type="button" id="supportBtnHeader" aria-label="Support" class="w-10 h-10 rounded-full bg-cyan-500/40 backdrop-blur-md border-2 border-cyan-200 text-white flex items-center justify-center hover:bg-cyan-500/60 transition">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M18 13v-2a6 6 0 10-12 0v2M6 13a2 2 0 00-2 2v1a2 2 0 002 2h1v-5H6zM18 13h-1v5h1a2 2 0 002-2v-1a2 2 0 00-2-2z"/>
+              </svg>
+            </button>
+          </div>
+
+          <!-- Announcement Bar -->
+          <div class="bg-slate-900/40 backdrop-blur-sm rounded-full px-4 py-2 flex items-center gap-2 mb-5">
+            <svg class="w-4 h-4 text-yellow-300 shrink-0" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M3 10v4a1 1 0 001 1h2l4 4a1 1 0 001.7-.7V5.7A1 1 0 0010 5L6 9H4a1 1 0 00-1 1zm13.5 2a3.5 3.5 0 00-2-3.16v6.32a3.5 3.5 0 002-3.16z"/>
+            </svg>
+            <p class="text-[11px] font-medium text-white truncate">apply for your loan now! Fast track is open,</p>
+          </div>
+
+          <!-- Main Frosted Loan Card -->  <div class="glass-card rounded-[32px] p-5 mb-4">  
+        <div class="flex items-center justify-between mb-4">  
+          <span class="text-[11px] font-extrabold text-slate-700 uppercase tracking-wider" data-i18n="loanAmountLabel">LOAN AMOUNT</span>  
+          <span id="loanAmountDisplay" class="text-[30px] font-extrabold text-slate-950 tracking-tight leading-none">₹ 70,000</span>  
+        </div>  
+
+        <!-- Slider -->  
+        <div class="relative mb-2 py-2">  
+          <div class="absolute left-0 right-0 top-1/2 -translate-y-1/2 h-2 bg-slate-300/80 rounded-full pointer-events-none"></div>  
+          <div id="loanSliderFill" class="absolute left-0 top-1/2 -translate-y-1/2 h-2 bg-teal-600 rounded-full pointer-events-none" style="width: 100%;"></div>  
+          <input type="range" id="loanSlider" min="6000" max="70000" step="1000" value="70000" class="fb-slider relative z-10 w-full" />  
+        </div>  
+        <div class="flex justify-between text-[11px] font-bold text-slate-700 mb-5">  
+          <span>₹ 6,000</span>  
+          <span>₹ 70,000</span>  
+        </div>  
+
+        <!-- Info Rows -->  
+        <div class="flex items-center justify-between py-3 border-b border-slate-400/25">  
+          <span class="text-sm font-medium text-slate-800" data-i18n="loanTermLabel">Loan Term</span>  
+          <span class="text-sm font-extrabold text-slate-900">91-240 Days</span>  
+        </div>  
+        <div class="flex items-center justify-between py-3 mb-5">  
+          <span class="text-sm font-medium text-slate-800" data-i18n="interestRateLabel">Annual Interest Rate</span>  
+          <span class="text-sm font-extrabold text-teal-600">20%-24%</span>  
+        </div>  
+
+        <!-- CTA Button -->  
+        <button type="button" id="submitAppBtn" class="w-full py-4 rounded-full btn-gradient text-white font-bold text-base shadow-[0_10px_24px_rgba(0,145,220,0.35)] hover:brightness-105 active:scale-[0.98] transition flex items-center justify-center gap-2 mb-5">  
+          <span data-i18n="submitAppBtn">Submit Application</span>  
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">  
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/>  
+          </svg>  
+        </button>  
+
+        <!-- Trust Badges -->  
+        <div class="grid grid-cols-3 pt-3 border-t border-slate-400/25 text-center">  
+          <div class="flex flex-col items-center px-1">  
+            <span class="text-[9px] font-bold text-slate-800 leading-tight">RBI Compliant<br/>Partner</span>  
+          </div>  
+          <div class="flex flex-col items-center px-1 border-x border-slate-400/25">  
+            <span class="text-[9px] font-bold text-slate-800 leading-tight">Data<br/>Protected</span>  
+          </div>  
+          <div class="flex flex-col items-center px-1">  
+            <span class="text-[9px] font-bold text-slate-800 leading-tight">Bank-Grade<br/>Security</span>  
+          </div>  
+        </div>  
+      </div>  
+
+      <!-- Lower Complete Profile Banner -->  
+      <button type="button" id="completeProfileBanner" class="w-full text-left bg-gradient-to-r from-[#0269a4] to-[#00b6a8] rounded-3xl p-5 shadow-lg flex items-center justify-between active:scale-[0.99] transition">  
+        <div>  
+          <h3 class="font-script text-[26px] text-white font-bold leading-none mb-1">Complete your profile.</h3>  
+          <p class="text-xs text-white/90 font-medium">Match your eligible loan schemes.</p>  
+        </div>  
+        <div class="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center shrink-0">  
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">  
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5 2a9 9 0 11-18 0 9 9 0 0118 0z"/>  
+          </svg>  
+        </div>  
+      </button>  
+    </section>  
+
+    <!-- TAB B: MY LOAN -->
+    <section id="loansTab" class="hidden px-4 pt-6 pb-6">
+      <h2 class="text-center text-base font-extrabold text-white tracking-widest uppercase drop-shadow mb-6" data-i18n="myLoanTitle">
+        MY LOAN
+      </h2>
+
+      <!-- FlexiBee repayment card -->
+      <div class="bg-white rounded-[32px] p-5 shadow-xl border border-white/90 mb-5">
+        <div class="flex items-center gap-3 mb-6">
+          <div class="w-14 h-14 rounded-[18px] shadow-md overflow-hidden shrink-0">
+            <img src="data:image/png;base64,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" alt="FlexiBee logo" class="w-full h-full object-cover" />
+          </div>
+          <div class="min-w-0">
+            <span class="block text-lg font-extrabold text-slate-900">FlexiBee</span>
+            <p class="text-sm font-medium text-slate-600">Repayment date: <span id="flexiBeeDueDate">26-12-2026</span></p>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between gap-3 mb-10 px-1">
+          <p class="text-sm font-medium text-slate-600">Repayment amount</p>
+          <p id="myLoanAmount" class="text-[30px] font-extrabold text-slate-950 leading-none tracking-tight whitespace-nowrap">₹13,200</p>
+        </div>
+
+        <button type="button" id="repayNowBtn" class="w-full py-4 rounded-full btn-gradient text-white font-bold text-lg shadow-[0_10px_24px_rgba(0,145,220,0.30)] hover:brightness-105 active:scale-[0.98] transition flex items-center justify-center">
+          <span id="repayNowText" data-i18n="repayNowBtn">Repay Now</span>
+        </button>
+      </div>
+
+    </section>
+
+    <!-- TAB C: MY PROFILE -->  
+    <section id="myTab" class="hidden px-4 pt-6 pb-4">  
+      <h2 class="text-center text-base font-extrabold text-white tracking-widest uppercase drop-shadow mb-5" data-i18n="myProfileTitle">  
+        MY PROFILE  
+      </h2>  
+
+      <!-- Profile Card -->  
+      <div class="glass-soft rounded-[28px] p-5 shadow-lg mb-4 flex items-center gap-3.5">  
+        <div id="profileAvatar" class="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#00b496] to-[#0087ff] text-white font-extrabold text-xl flex items-center justify-center shadow-md shrink-0">  
+          FU  
+        </div>  
+        <div class="flex-1 min-w-0">  
+          <h3 id="profileNameDisplay" class="text-lg font-extrabold text-slate-900 truncate">Arunnaskar</h3>  
+          <p id="profilePhoneDisplay" class="text-xs font-medium text-slate-600">+91 9836547094</p>  
+          <span class="inline-block mt-1.5 px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-bold">  
+            Verified Account  
+          </span>  
+        </div>  
+        <button type="button" id="editProfileTopBtn" class="px-3.5 py-1.5 rounded-full bg-teal-50 border border-teal-200 text-teal-700 text-xs font-bold hover:bg-teal-100 transition shrink-0">  
+          Edit  
+        </button>  
+      </div>  
+
+      <!-- ONLY 4 Clean Settings Rows -->  
+      <div class="glass-soft rounded-[28px] overflow-hidden shadow-lg divide-y divide-slate-200/70">  
+        <button type="button" id="menuEditProfile" class="w-full px-5 py-4 flex items-center justify-between hover:bg-white/60 transition">  
+          <div class="flex items-center gap-3">  
+            <span class="w-9 h-9 rounded-xl bg-teal-100 text-teal-700 flex items-center justify-center">  
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">  
+                <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>  
+              </svg>  
+            </span>  
+            <span class="text-sm font-bold text-slate-800">Edit Profile</span>  
+          </div>  
+          <span class="text-slate-400 text-sm">&rsaquo;</span>  
+        </button>  
+
+        <button type="button" id="menuLanguage" class="w-full px-5 py-4 flex items-center justify-between hover:bg-white/60 transition">  
+          <div class="flex items-center gap-3">  
+            <span class="w-9 h-9 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center text-xs font-extrabold">A/अ</span>  
+            <span class="text-sm font-bold text-slate-800">App Language</span>  
+          </div>  
+          <span id="langBadgeText" class="px-2.5 py-1 rounded-full bg-teal-50 text-teal-700 text-[11px] font-bold border border-teal-200">English / हिंदी</span>  
+        </button>  
+
+        <button type="button" id="menuSupport" class="w-full px-5 py-4 flex items-center justify-between hover:bg-white/60 transition">  
+          <div class="flex items-center gap-3">  
+            <span class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">  
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">  
+                <path stroke-linecap="round" stroke-linejoin="round" d="M18 13v-2a6 6 0 10-12 0v2M6 13a2 2 0 00-2 2v1a2 2 0 002 2h1v-5H6zM18 13h-1v5h1a2 2 0 002-2v-1a2 2 0 00-2-2z"/>  
+              </svg>  
+            </span>  
+            <span class="text-sm font-bold text-slate-800">Help &amp; Support</span>  
+          </div>  
+          <span class="text-slate-400 text-sm">&rsaquo;</span>  
+        </button>  
+
+        <button type="button" id="menuLogout" class="w-full px-5 py-4 flex items-center justify-between hover:bg-rose-50/70 transition">  
+          <div class="flex items-center gap-3">  
+            <span class="w-9 h-9 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center">  
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">  
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a2 2 0 01-2 2H6a2 2 0 01-2-2V7a2 2 0 012-2h5a2 2 0 012 2v1"/>  
+              </svg>  
+            </span>  
+            <span class="text-sm font-bold text-rose-600">Logout</span>  
+          </div>  
+          <span class="text-rose-400 text-sm">&rsaquo;</span>  
+        </button>  
+      </div>  
+    </section>  
+  </div>  
+
+  <!-- Bottom Navigation Bar -->  
+  <nav id="bottomNav" class="absolute bottom-0 left-0 right-0 bg-white border-t border-slate-100 px-6 py-2.5 flex items-center justify-between z-20 shadow-[0_-4px_20px_rgba(15,23,42,0.06)]">  
+    <button type="button" data-tab="home" class="nav-tab flex-1 flex flex-col items-center gap-0.5 text-[#0c9b86]">  
+      <span class="nav-pill px-4 py-1 rounded-full bg-teal-50">  
+        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3l9-8z"/></svg>  
+      </span>  
+      <span class="text-[11px] font-bold">Home</span>  
+    </button>  
+    <button type="button" data-tab="loans" class="nav-tab flex-1 flex flex-col items-center gap-0.5 text-slate-400">  
+      <span class="nav-pill px-4 py-1 rounded-full">  
+        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M21 7H5a2 2 0 010-4h14v2H5v2h16a1 1 0 011 1v10a2 2 0 01-2 2H5a2 2 0 01-2-2V5a4 4 0 014-4h12v4zm-3 6a1.5 1.5 0 100 3 1.5 1.5 0 000-3z"/></svg>  
+      </span>  
+      <span class="text-[11px] font-semibold">Loans</span>  
+    </button>  
+    <button type="button" data-tab="my" class="nav-tab flex-1 flex flex-col items-center gap-0.5 text-slate-400">  
+      <span class="nav-pill px-4 py-1 rounded-full">  
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>  
+      </span>  
+      <span class="text-[11px] font-semibold">My</span>  
+    </button>  
+  </nav>  
+</div>  
+
+<!-- ========================================================= -->  
+<!-- 3. FULL-SCREEN REPAYMENT DETAILS                          -->  
+<!-- ========================================================= -->  
+<div id="repaymentDetailsScreen" class="hidden absolute inset-0 z-30 flex flex-col bg-gradient-to-b from-[#0ea5e9] via-[#38bdf8] to-[#e0f2fe]">
+  <div class="px-4 pt-5 pb-3 flex items-center justify-between relative shrink-0">
+    <button type="button" id="rdBackBtn" aria-label="Back" class="w-10 h-10 rounded-full bg-white/25 backdrop-blur-md border border-white/40 text-white flex items-center justify-center">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+    </button>
+    <h2 class="absolute inset-x-0 text-center text-base font-extrabold text-white tracking-wider uppercase drop-shadow pointer-events-none">REPAYMENT DETAILS</h2>
+    <div class="w-10"></div>
+  </div>
+
+  <div class="flex-1 overflow-y-auto no-scrollbar flex flex-col">
+    <div class="grid grid-cols-2 gap-3 px-4 mb-4 shrink-0">
+      <div class="bg-white/75 backdrop-blur-md rounded-2xl p-4 border border-white/80 shadow-sm min-h-[112px]">
+        <div class="flex items-start gap-2 mb-3">
+          <svg class="w-5 h-5 text-slate-800 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path stroke-linecap="round" d="M16 2v4M8 2v4M3 10h18"/></svg>
+          <span class="text-xs font-extrabold text-slate-700 uppercase leading-tight">REPAYMENT<br/>DATE</span>
+        </div>
+        <p id="rdDateValue" class="text-2xl font-extrabold text-slate-950 leading-none">24/12</p>
+      </div>
+      <div class="bg-white/75 backdrop-blur-md rounded-2xl p-4 border border-white/80 shadow-sm min-h-[112px]">
+        <div class="flex items-start gap-2 mb-3">
+          <svg class="w-5 h-5 text-slate-800 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M12 7v5l3 2"/></svg>
+          <span class="text-xs font-extrabold text-slate-700 uppercase">OVERDUE</span>
+        </div>
+        <p class="text-2xl font-extrabold text-teal-600 leading-none">0 days</p>
+      </div>
+    </div>
+
+    <div class="flex-1 bg-white/80 backdrop-blur-xl rounded-t-[36px] px-5 pt-5 pb-8 border-t border-white shadow-[0_-8px_28px_rgba(15,23,42,0.1)]">
+      <p class="text-sm font-medium text-slate-600 mb-1">Repayment amount</p>
+      <button type="button" id="rdSummaryToggleBtn" class="w-full flex items-center justify-between text-left mb-5">
+        <div class="flex items-baseline gap-2.5 flex-wrap">
+          <span id="rdHeroAmount" class="text-[38px] font-extrabold text-slate-950 leading-none tracking-tight">₹11,050</span>
+          <span id="rdHeroOriginal" class="text-2xl font-bold text-slate-400 line-through">₹8,824</span>
+        </div>
+        <svg id="rdSummaryChevron" class="w-5 h-5 text-slate-700 transition-transform" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+      </button>
+
+      <div id="rdSummaryDrawer" class="hidden mb-4 bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm space-y-2 text-sm">
+        <div class="flex justify-between text-slate-600"><span>Loan amount</span><span id="rdSumLoan" class="font-bold text-slate-900">₹8,430</span></div>
+        <div class="flex justify-between text-slate-600"><span id="rdSumInterestLabel">Interest(postpaid)</span><span id="rdSumInterest" class="font-bold text-slate-900">₹2,800</span></div>
+        <div id="rdSumCashbackRow" class="flex justify-between text-emerald-700"><span>Cashback deducted</span><span class="font-bold">-₹180</span></div>
+        <div id="rdSumCouponRow" class="hidden flex justify-between text-amber-700"><span id="rdSumCouponLabel">Cash coupon</span><span id="rdSumCoupon" class="font-bold">-₹0</span></div>
+        <div class="flex justify-between pt-2 border-t border-slate-100 font-extrabold text-slate-900"><span>Total payable</span><span id="rdSumTotal">₹8,644</span></div>
+      </div>
+
+      <div class="bg-white rounded-full p-1.5 shadow-sm border border-slate-100 grid grid-cols-2 gap-1 mb-5">
+        <button type="button" id="rdTabFull" class="py-3 rounded-full text-sm font-extrabold btn-gradient text-white shadow-sm transition">Full settlement</button>
+        <button type="button" id="rdTabExt" class="py-3 rounded-full text-sm font-bold text-slate-700 bg-transparent transition">Extension</button>
+      </div>
+
+      <div id="rdFullRows" class="mb-4">
+        <div class="flex items-center justify-between py-4 border-b border-slate-200/80"><span class="text-base font-medium text-slate-700">Loan amount</span><span id="rdBreakdownLoan" class="text-base font-semibold text-slate-900">₹8,430</span></div>
+        <div class="flex items-center justify-between py-4"><span class="text-base font-medium text-slate-700">Interest(postpaid)</span><span id="rdBreakdownInterest" class="text-base font-semibold text-slate-900">₹2,800</span></div>
+      </div>
+      <div id="rdExtRows" class="hidden mb-4">
+        <div class="flex items-center justify-between py-4 border-b border-slate-200/80"><span class="text-base font-medium text-slate-700">Extension fee</span><span class="text-base font-semibold text-slate-900">₹5,480</span></div>
+        <div class="text-xs text-slate-500">Extend your repayment date.</div>
+      </div>
+
+      <button type="button" id="rdCashbackCard" class="w-full bg-gradient-to-r from-[#d2f9ea] to-[#a9f3e2] rounded-3xl p-4 mb-4 flex items-center gap-3 text-left shadow-sm">
+        <span class="text-4xl">💰</span>
+        <span id="rdCashbackText" class="flex-1 text-sm leading-6 text-slate-700">Cashback balance of Rs <strong class="text-teal-700 font-extrabold">180</strong> has been deducted; remaining amount due: <strong class="text-teal-700 font-extrabold">8,644</strong>.</span>
+        <span class="text-2xl text-slate-900">›</span>
+      </button>
+
+      <button type="button" id="rdCouponCard" class="w-full bg-white rounded-3xl p-4 mb-5 flex items-center gap-4 text-left shadow-sm">
+        <span class="w-16 h-16 rounded-full bg-amber-100 text-amber-500 flex items-center justify-center text-3xl">▣</span>
+        <span class="flex-1"><span class="block text-base font-medium text-slate-800">Cash coupon</span><span id="rdCouponSub" class="block text-sm font-medium text-slate-500 mt-1">4 cash coupons pending &gt;&gt;</span></span>
+      </button>
+    </div>
+  </div>
+
+  <div class="bg-white/95 border-t border-white px-5 py-4 shrink-0 shadow-[0_-6px_24px_rgba(15,23,42,0.08)]">
+    <div class="flex items-center justify-between gap-3">
+      <div><p class="text-xs tracking-widest text-slate-500 font-semibold mb-1">AMOUNT TO BE PAID</p><p id="rdStickyAmount" class="text-2xl font-extrabold text-slate-950">₹ 11,050</p></div>
+      <button type="button" id="rdPrimaryCta" class="px-7 py-5 rounded-2xl btn-gradient text-white font-bold text-lg shadow-lg">Full repayment</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========================================================= -->
+<!-- 4. FLEXIBEE SECURE PAYMENT MODAL                          -->
+<!-- ========================================================= -->
+  
+<!-- ========================================================= -->  
+<div id="paymentModal" class="hidden absolute inset-0 z-40 bg-slate-950/65 backdrop-blur-sm flex items-end justify-center">  
+  <div class="w-full bg-slate-50 rounded-t-[32px] max-h-[92%] flex flex-col overflow-hidden shadow-2xl">  
+    <!-- Header -->  
+    <div class="bg-slate-900 text-white px-5 pt-5 pb-4 shrink-0">  
+      <div class="flex items-start justify-between gap-2">  
+        <div class="flex items-center gap-2.5">  
+          <div class="w-9 h-9 rounded-xl btn-gradient flex items-center justify-center font-black italic text-lg shrink-0">F</div>  
+          <div>  
+            <p class="text-sm font-extrabold leading-tight">FlexiBee Secure Payment</p>  
+            <p class="text-[11px] text-teal-300 font-semibold mt-0.5">Payer: <span id="gwPayerName">FlexiBee User</span></p>  
+            <p id="gwOrderId" class="text-[10px] text-slate-400 font-mono mt-0.5">FB20261231</p>  
+          </div>  
+        </div>  
+        <div class="flex flex-col items-end gap-1.5 shrink-0">  
+          <button type="button" id="closePaymentBtn" aria-label="Close" class="w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center text-sm">&times;</button>  
+          <span id="gwTimer" class="px-2 py-0.5 rounded-full bg-white/10 text-[10px] font-bold text-emerald-300">09:59</span>  
+          <p id="gwAmountHeader" class="text-lg font-extrabold leading-none">₹11,230</p>  
+        </div>  
+      </div>  
+    </div>  
+
+    <!-- Body: Methods -->  
+    <div id="gwMethodsView" class="flex-1 overflow-y-auto no-scrollbar p-4 space-y-4">  
+      <div class="grid grid-cols-3 gap-1.5 bg-slate-200/80 p-1 rounded-2xl">  
+        <button type="button" data-paytab="upi" class="pay-tab py-2 rounded-xl text-xs font-bold bg-white text-teal-700 shadow-sm">UPI</button>  
+        <button type="button" data-paytab="card" class="pay-tab py-2 rounded-xl text-xs font-bold text-slate-600">Card</button>  
+        <button type="button" data-paytab="netbanking" class="pay-tab py-2 rounded-xl text-xs font-bold text-slate-600">NetBanking</button>  
+      </div>  
+
+      <p id="gwError" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2"></p>  
+
+      <!-- UPI Panel -->  
+      <div id="panelUpi" class="space-y-3">  
+        <div class="grid grid-cols-4 gap-2">  
+          <button type="button" class="upi-app-btn py-2.5 rounded-xl bg-white border-2 border-teal-500 text-[10px] font-bold text-slate-800 shadow-sm" data-app="Google Pay">GPay</button>  
+          <button type="button" class="upi-app-btn py-2.5 rounded-xl bg-white border border-slate-200 text-[10px] font-bold text-slate-700" data-app="PhonePe">PhonePe</button>  
+          <button type="button" class="upi-app-btn py-2.5 rounded-xl bg-white border border-slate-200 text-[10px] font-bold text-slate-700" data-app="Paytm">Paytm</button>  
+          <button type="button" class="upi-app-btn py-2.5 rounded-xl bg-white border border-slate-200 text-[10px] font-bold text-slate-700" data-app="BHIM">BHIM</button>  
+        </div>  
+
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200">  
+          <label class="block text-[11px] font-bold text-slate-600 mb-1.5">Enter your UPI ID</label>  
+          <input type="text" id="vpaInput" placeholder="yourname@bank" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-900 outline-none focus:border-teal-600 focus:bg-white" />  
+          <p class="text-[10px] text-slate-400 mt-1.5">Format: name@bank (optional if paying via app)</p>  
+        </div>  
+
+        <!-- Decorative Non-Scannable Scan & Pay Grid -->  
+        <button type="button" id="toggleQrBtn" class="w-full bg-white rounded-2xl p-3.5 border border-slate-200 flex items-center justify-between text-xs font-bold text-slate-800">  
+          <span>Scan &amp; Pay Preview</span>  
+          <span id="qrToggleArrow" class="text-slate-400">&rsaquo;</span>  
+        </button>  
+        <div id="qrPreviewBox" class="hidden bg-white rounded-2xl p-4 border border-slate-200 text-center">  
+          <svg class="w-28 h-28 mx-auto mb-2 rounded-xl bg-slate-50 p-2 border border-slate-200" viewBox="0 0 100 100" fill="none" aria-hidden="true">  
+            <rect x="8" y="8" width="24" height="24" rx="3" stroke="#0f172a" stroke-width="5"/>  
+            <rect x="16" y="16" width="8" height="8" fill="#0f172a"/>  
+            <rect x="68" y="8" width="24" height="24" rx="3" stroke="#0f172a" stroke-width="5"/>  
+            <rect x="76" y="16" width="8" height="8" fill="#0f172a"/>  
+            <rect x="8" y="68" width="24" height="24" rx="3" stroke="#0f172a" stroke-width="5"/>  
+            <rect x="16" y="76" width="8" height="8" fill="#0f172a"/>  
+            <rect x="44" y="12" width="10" height="10" fill="#0d9488"/>  
+            <rect x="44" y="34" width="12" height="12" fill="#0284c7"/>  
+            <rect x="64" y="48" width="10" height="10" fill="#0f172a"/>  
+            <rect x="44" y="62" width="10" height="10" fill="#0d9488"/>  
+            <rect x="68" y="70" width="14" height="14" rx="2" fill="#0284c7"/>  
+          </svg>  
+          <p class="text-[11px] font-bold text-slate-700">Decorative Preview Grid</p>  
+          <p class="text-[10px] text-slate-400">Tap Pay below to proceed securely</p>  
+        </div>  
+      </div>  
+
+      <!-- Card Panel -->  
+      <div id="panelCard" class="hidden space-y-3 bg-white rounded-2xl p-4 border border-slate-200">  
+        <div>  
+          <label class="block text-[11px] font-bold text-slate-600 mb-1">Card Number</label>  
+          <input type="text" id="cardNumberInput" maxlength="19" inputmode="numeric" placeholder="0000 0000 0000 0000" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold outline-none focus:border-teal-600 focus:bg-white" />  
+        </div>  
+        <div class="grid grid-cols-2 gap-3">  
+          <div>  
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Expiry (MM/YY)</label>  
+            <input type="text" id="cardExpiryInput" maxlength="5" inputmode="numeric" placeholder="MM/YY" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold outline-none focus:border-teal-600 focus:bg-white" />  
+          </div>  
+          <div>  
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">CVV</label>  
+            <input type="password" id="cardCvvInput" maxlength="4" inputmode="numeric" placeholder="•••" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold outline-none focus:border-teal-600 focus:bg-white" />  
+          </div>  
+        </div>  
+        <div>  
+          <label class="block text-[11px] font-bold text-slate-600 mb-1">Cardholder Name</label>  
+          <input type="text" id="cardHolderInput" value="FlexiBee User" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold outline-none focus:border-teal-600 focus:bg-white" />  
+        </div>  
+      </div>  
+
+      <!-- NetBanking Panel -->  
+      <div id="panelNetBanking" class="hidden grid grid-cols-2 gap-2.5">  
+        <button type="button" class="bank-btn p-3 rounded-2xl bg-white border-2 border-teal-500 text-xs font-bold text-slate-800 text-left" data-bank="HDFC Bank">HDFC Bank</button>  
+        <button type="button" class="bank-btn p-3 rounded-2xl bg-white border border-slate-200 text-xs font-bold text-slate-700 text-left" data-bank="State Bank of India">State Bank of India</button>  
+        <button type="button" class="bank-btn p-3 rounded-2xl bg-white border border-slate-200 text-xs font-bold text-slate-700 text-left" data-bank="ICICI Bank">ICICI Bank</button>  
+        <button type="button" class="bank-btn p-3 rounded-2xl bg-white border border-slate-200 text-xs font-bold text-slate-700 text-left" data-bank="Axis Bank">Axis Bank</button>  
+        <button type="button" class="bank-btn p-3 rounded-2xl bg-white border border-slate-200 text-xs font-bold text-slate-700 text-left" data-bank="Kotak Mahindra Bank">Kotak Mahindra</button>  
+        <button type="button" class="bank-btn p-3 rounded-2xl bg-white border border-slate-200 text-xs font-bold text-slate-700 text-left" data-bank="Punjab National Bank">Punjab National</button>  
+      </div>  
+    </div>  
+
+    <!-- Body: Processing -->  
+    <div id="gwProcessingView" class="hidden p-8 text-center space-y-4">  
+      <div class="w-14 h-14 mx-auto rounded-full border-4 border-teal-100 border-t-teal-600 animate-spin"></div>  
+      <p id="gwProcText" class="text-sm font-extrabold text-slate-900">Connecting to bank...</p>  
+      <p class="text-xs text-slate-500">Please do not close this screen</p>  
+    </div>  
+
+    <!-- Body: Receipt -->  
+    <div id="gwReceiptView" class="hidden p-5 space-y-4 overflow-y-auto no-scrollbar">  
+      <div class="text-center">  
+        <div class="w-14 h-14 mx-auto rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mb-2">  
+          <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">  
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>  
+          </svg>  
+        </div>  
+        <h3 class="text-lg font-extrabold text-slate-900">Payment Successful</h3>  
+      </div>  
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 space-y-2.5 text-xs">  
+        <div class="flex justify-between pb-2 border-b border-slate-100">  
+          <span class="text-slate-500">Amount Paid</span>  
+          <span id="rcptAmount" class="text-base font-extrabold text-emerald-600">₹11,230</span>  
+        </div>  
+        <div class="flex justify-between">  
+          <span class="text-slate-500">Payer</span>  
+          <span id="rcptPayer" class="font-bold text-slate-900">FlexiBee User</span>  
+        </div>  
+        <div class="flex justify-between">  
+          <span class="text-slate-500">Transaction ID</span>  
+          <span id="rcptTxnId" class="font-mono font-bold text-slate-900">TXN000000</span>  
+        </div>  
+        <div class="flex justify-between">  
+          <span class="text-slate-500">Method</span>  
+          <span id="rcptMethod" class="font-bold text-slate-900">UPI</span>  
+        </div>  
+        <div class="flex justify-between">  
+          <span class="text-slate-500">Date</span>  
+          <span id="rcptDate" class="font-bold text-slate-900">--</span>  
+        </div>  
+      </div>  
+      <div class="grid grid-cols-2 gap-3">  
+        <button type="button" id="downloadReceiptBtn" class="py-3 rounded-full border border-teal-600 text-teal-700 font-bold text-xs hover:bg-teal-50">Download Receipt</button>  
+        <button type="button" id="donePaymentBtn" class="py-3 rounded-full btn-gradient text-white font-bold text-xs">Done</button>  
+      </div>  
+    </div>  
+
+    <!-- Sticky Pay Footer -->  
+    <div id="gwFooter" class="bg-white border-t border-slate-200 px-4 py-3.5 shrink-0">  
+      <button type="button" id="gwPayBtn" class="w-full py-3.5 rounded-full btn-gradient text-white font-bold text-base shadow-lg hover:brightness-105 active:scale-[0.98] transition flex items-center justify-center gap-2">  
+        <span id="gwPayBtnText">Pay ₹11,230</span>  
+      </button>  
+    </div>  
+  </div>  
+</div>  
+
+<!-- ========================================================= -->  
+<!-- SUPPORTING MODALS (Cashback, Coupons, Loan App, Profile)  -->  
+<!-- ========================================================= -->  
+<!-- Cashback Sheet -->  
+<div id="cashbackSheet" class="hidden absolute inset-0 z-40 bg-slate-950/60 backdrop-blur-sm flex items-end justify-center">  
+  <div class="w-full bg-white rounded-t-[32px] p-6 shadow-2xl">  
+    <div class="flex items-center justify-between mb-4">  
+      <h3 class="text-lg font-extrabold text-slate-900">Cashback Balance</h3>  
+      <button type="button" data-close="cashbackSheet" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">&times;</button>  
+    </div>  
+    <div class="bg-gradient-to-r from-[#d2f9ea] to-[#b5f2df] rounded-2xl p-4 mb-5 flex items-center justify-between">  
+      <div>  
+        <p class="text-xs font-semibold text-slate-700">Available Balance</p>  
+        <p class="text-2xl font-extrabold text-teal-800">₹180</p>  
+      </div>  
+      <span id="cbStatusBadge" class="px-3 py-1 rounded-full bg-emerald-600 text-white text-[10px] font-extrabold">APPLIED</span>  
+    </div>  
+    <button type="button" id="cbToggleBtn" class="w-full py-3.5 rounded-full btn-gradient text-white font-bold text-sm">  
+      Remove ₹180 Cashback  
+    </button>  
+  </div>  
+</div>  
+
+<!-- Coupons Sheet -->  
+<div id="couponSheet" class="hidden absolute inset-0 z-40 bg-slate-950/60 backdrop-blur-sm flex items-end justify-center">  
+  <div class="w-full bg-white rounded-t-[32px] p-6 max-h-[80%] overflow-y-auto no-scrollbar shadow-2xl">  
+    <div class="flex items-center justify-between mb-4">  
+      <h3 class="text-lg font-extrabold text-slate-900">Cash Coupons</h3>  
+      <button type="button" data-close="couponSheet" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">&times;</button>  
+    </div>  
+    <div id="couponList" class="space-y-2.5 mb-4"></div>  
+    <button type="button" id="removeCouponBtn" class="w-full py-3 rounded-full border border-slate-300 text-slate-700 font-bold text-xs">  
+      Remove coupon  
+    </button>  
+  </div>  
+</div>  
+
+<!-- Loan Application Summary Modal -->  
+<div id="loanAppModal" class="hidden absolute inset-0 z-40 bg-slate-950/60 backdrop-blur-sm flex items-end justify-center">  
+  <div class="w-full bg-white rounded-t-[32px] p-6 shadow-2xl">  
+    <div class="flex items-center justify-between mb-4">  
+      <h3 class="text-lg font-extrabold text-slate-900">Loan Summary</h3>  
+      <button type="button" data-close="loanAppModal" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">&times;</button>  
+    </div>  
+    <p class="text-xs font-bold text-slate-600 mb-2">Select Tenure (Days)</p>  
+    <div class="grid grid-cols-4 gap-2 mb-4">  
+      <button type="button" class="tenure-btn py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-700" data-days="91">91</button>  
+      <button type="button" class="tenure-btn py-2 rounded-xl border-2 border-teal-600 bg-teal-50 text-xs font-bold text-teal-700" data-days="120">120</button>  
+      <button type="button" class="tenure-btn py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-700" data-days="180">180</button>  
+      <button type="button" class="tenure-btn py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-700" data-days="240">240</button>  
+    </div>  
+    <div class="bg-slate-50 rounded-2xl p-4 space-y-2 text-xs mb-5">  
+      <div class="flex justify-between"><span class="text-slate-500">Principal</span><span id="sumPrincipal" class="font-bold text-slate-900">₹70,000</span></div>  
+      <div class="flex justify-between"><span class="text-slate-500">Interest (22% p.a.)</span><span id="sumInterest" class="font-bold text-teal-700">₹5,063</span></div>  
+      <div class="flex justify-between pt-2 border-t border-slate-200 text-sm"><span class="font-bold text-slate-800">Total Repayment</span><span id="sumTotal" class="font-extrabold text-slate-950">₹75,063</span></div>  
+    </div>  
+    <button type="button" id="confirmLoanAppBtn" class="w-full py-3.5 rounded-full btn-gradient text-white font-bold text-sm">  
+      Confirm Application  
+    </button>  
+  </div>  
+</div>  
+
+<!-- Edit Profile Modal -->  
+<div id="editProfileModal" class="hidden absolute inset-0 z-40 bg-slate-950/60 backdrop-blur-sm flex items-end justify-center">  
+  <div class="w-full bg-white rounded-t-[32px] p-6 shadow-2xl">  
+    <div class="flex items-center justify-between mb-4">  
+      <h3 class="text-lg font-extrabold text-slate-900">Edit Profile</h3>  
+      <button type="button" data-close="editProfileModal" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">&times;</button>  
+    </div>  
+    <div class="space-y-3 mb-5">  
+      <div>  
+        <label class="block text-[11px] font-bold text-slate-600 mb-1">Full Name</label>  
+        <input type="text" id="inputFullName" value="FlexiBee User" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold outline-none focus:border-teal-600" />  
+      </div>  
+      <div>  
+        <label class="block text-[11px] font-bold text-slate-600 mb-1">Email Address</label>  
+        <input type="email" id="inputEmail" placeholder="name@example.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold outline-none focus:border-teal-600" />  
+      </div>  
+      <div>  
+        <label class="block text-[11px] font-bold text-slate-600 mb-1">City</label>  
+        <input type="text" id="inputCity" placeholder="Kolkata" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold outline-none focus:border-teal-600" />  
+      </div>  
+    </div>  
+    <button type="button" id="saveProfileBtn" class="w-full py-3.5 rounded-full btn-gradient text-white font-bold text-sm">  
+      Save Profile  
+    </button>  
+  </div>  
+</div>  
+
+<!-- Support Modal -->  
+<div id="supportModal" class="hidden absolute inset-0 z-40 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-5">  
+  <div class="w-full bg-white rounded-3xl p-6 shadow-2xl text-center">  
+    <div class="w-12 h-12 mx-auto rounded-2xl bg-cyan-100 text-cyan-700 flex items-center justify-center mb-3">  
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">  
+        <path stroke-linecap="round" stroke-linejoin="round" d="M18 13v-2a6 6 0 10-12 0v2M6 13a2 2 0 00-2 2v1a2 2 0 002 2h1v-5H6zM18 13h-1v5h1a2 2 0 002-2v-1a2 2 0 00-2-2z"/>  
+      </svg>  
+    </div>  
+    <h3 class="text-lg font-extrabold text-slate-900 mb-1">Help &amp; Support</h3>  
+    <p class="text-xs text-slate-600 mb-4">Our team is available Mon–Sun, 9:00 AM to 8:00 PM IST.</p>  
+    <div class="bg-slate-50 rounded-2xl p-3.5 text-xs space-y-1.5 mb-5 text-slate-700 font-semibold">  
+      <p>Email: support@flexibee.in</p>  
+      <p>Helpline: 1800-120-4567</p>  
+    </div>  
+    <button type="button" data-close="supportModal" class="w-full py-3 rounded-full btn-gradient text-white font-bold text-sm">Close</button>  
+  </div>  
+</div>
+
+  </div>    <script>  
+    (function () {  
+      'use strict';  
+  
+      // Safe localStorage wrapper (never throws in sandboxed iframes)  
+      function sGet(key, fallback) {  
+        try {  
+          var v = window.localStorage.getItem(key);  
+          return v === null ? fallback : v;  
+        } catch (e) {  
+          return fallback;  
+        }  
+      }  
+      function sSet(key, val) {  
+        try { window.localStorage.setItem(key, val); } catch (e) {}  
+      }  
+      function sDel(key) {  
+        try { window.localStorage.removeItem(key); } catch (e) {}  
+      }  
+
+      // Login flow state and helpers (client-side demo flow, matching the existing UI).
+      var state = {
+        phone: '',
+        generatedOtp: '',
+        resendInterval: null,
+        autoOtpTimer: null,
+        autoOtpFillTimer: null,
+        profile: { name: 'FlexiBee User', email: '', city: '' },
+        cashbackApplied: true,
+        selectedCoupon: null,
+        selectedUpiApp: 'UPI',
+        selectedBank: 'HDFC Bank',
+        payTab: 'upi',
+        gwTimerInterval: null,
+        loanPaid: false,
+        loanPaidAmt: 0,
+        lastReceipt: null,
+        repayMode: 'full',
+        activeLoan: null
+      };
+
+      function getOtpBoxes() {
+        return Array.prototype.slice.call(document.querySelectorAll('.otp-box'));
+      }
+      function clearOtpInputs() {
+        getOtpBoxes().forEach(function (box) { box.value = ''; box.classList.remove('otp-pop'); });
+      }
+      function clearAutoTimers() {
+        clearTimeout(state.autoOtpTimer);
+        clearTimeout(state.autoOtpFillTimer);
+      }
+      function hideSmsToast() {
+        var toast = byId('smsToast');
+        if (toast) {
+          toast.classList.add('-translate-y-44', 'opacity-0', 'pointer-events-none');
+          toast.classList.remove('translate-y-0', 'opacity-100');
+        }
+      }
+      function showSmsToast(otp) {
+        if (byId('smsToastOtp')) byId('smsToastOtp').textContent = otp;
+        var toast = byId('smsToast');
+        if (toast) {
+          toast.classList.remove('-translate-y-44', 'opacity-0', 'pointer-events-none');
+          toast.classList.add('translate-y-0', 'opacity-100');
+        }
+      }
+      function startResendTimer() {
+        clearInterval(state.resendInterval);
+        var remaining = 30;
+        var wrap = byId('resendTimerWrap');
+        var resend = byId('resendOtpBtn');
+        if (wrap) wrap.classList.remove('hidden');
+        if (resend) resend.classList.add('hidden');
+        function tick() {
+          if (byId('resendCountdown')) {
+            byId('resendCountdown').textContent = '00:' + String(remaining).padStart(2, '0');
+          }
+          if (remaining <= 0) {
+            clearInterval(state.resendInterval);
+            if (wrap) wrap.classList.add('hidden');
+            if (resend) resend.classList.remove('hidden');
+            return;
+          }
+          remaining--;
+        }
+        tick();
+        state.resendInterval = setInterval(tick, 1000);
+      }
+      function triggerAutoOtp() {
+        clearAutoTimers();
+        clearOtpInputs();
+        state.generatedOtp = String(Math.floor(100000 + Math.random() * 900000));
+        showSmsToast(state.generatedOtp);
+        if (byId('autoOtpText')) byId('autoOtpText').textContent = 'Auto-reading SMS OTP...';
+        state.autoOtpFillTimer = setTimeout(function () {
+          var boxes = getOtpBoxes();
+          state.generatedOtp.split('').forEach(function (digit, index) {
+            if (boxes[index]) {
+              boxes[index].value = digit;
+              boxes[index].classList.add('otp-pop');
+            }
+          });
+          if (byId('autoOtpText')) byId('autoOtpText').textContent = 'OTP auto-read successfully';
+          state.autoOtpTimer = setTimeout(completeLogin, 650);
+        }, 1200);
+      }
+      function completeLogin() {
+        clearAutoTimers();
+        hideSmsToast();
+        if (byId('loginScreen')) byId('loginScreen').classList.add('hidden');
+        if (byId('mainApp')) byId('mainApp').classList.remove('hidden');
+        if (byId('bottomNav')) byId('bottomNav').classList.remove('hidden');
+      }
+      var currentLanguage = 'en';
+      var languagePairs = {
+        'Support for every Step': 'हर कदम पर आपका साथ',
+        'तेज़ • आसान • भरोसेमंद': 'Fast • Easy • Reliable',
+        'ENTER YOUR MOBILE NUMBER': 'अपना मोबाइल नंबर दर्ज करें',
+        'Login securely': 'सुरक्षित लॉगिन करें',
+        'By continuing, you agree to our': 'आगे बढ़कर, आप हमारी शर्तों से सहमत हैं',
+        'Terms of Service &': 'सेवा की शर्तें और',
+        'Privacy Policy': 'गोपनीयता नीति',
+        'Verify OTP': 'OTP सत्यापित करें',
+        'Change': 'बदलें',
+        'Auto-reading SMS OTP...': 'SMS OTP अपने आप पढ़ा जा रहा है...',
+        'Verify & Login': 'सत्यापित करें और लॉगिन करें',
+        'Resend OTP': 'OTP दोबारा भेजें',
+        'RBI Compliant': 'RBI के नियमों के अनुरूप',
+        'Partner': 'पार्टनर',
+        'Data': 'डेटा',
+        'Protected': 'सुरक्षित',
+        'Bank-Grade': 'बैंक-स्तर की',
+        'Security': 'सुरक्षा',
+        'apply for your loan now! Fast track is open,': 'अभी अपने लोन के लिए आवेदन करें! फास्ट ट्रैक खुला है,',
+        'LOAN AMOUNT': 'लोन राशि',
+        'Loan Term': 'लोन अवधि',
+        'Annual Interest Rate': 'वार्षिक ब्याज दर',
+        'Submit Application': 'आवेदन जमा करें',
+        'Complete your profile.': 'अपनी प्रोफ़ाइल पूरी करें।',
+        'Match your eligible loan schemes.': 'आपके लिए योग्य लोन योजनाएँ खोजें।',
+        'MY LOAN': 'मेरा लोन',
+        'Repayment amount': 'भुगतान राशि',
+        'REPAYMENT PENDING': 'भुगतान बाकी है',
+        'Due Date': 'अंतिम भुगतान तिथि',
+        'Overdue Days': 'देरी के दिन',
+        'Repay Now': 'अभी भुगतान करें',
+        'MY PROFILE': 'मेरी प्रोफ़ाइल',
+        'Verified Account': 'सत्यापित अकाउंट',
+        'Edit': 'बदलें',
+        'Edit Profile': 'प्रोफ़ाइल बदलें',
+        'App Language': 'ऐप की भाषा',
+        'English / हिंदी': 'English / हिंदी',
+        'Help & Support': 'मदद और सहायता',
+        'Logout': 'लॉग आउट',
+        'Home': 'होम',
+        'Loans': 'लोन',
+        'My': 'मेरा',
+        'REP‌AYMENT DETAILS': 'भुगतान का विवरण',
+        'REPAYMENT': 'भुगतान',
+        'DATE': 'तारीख',
+        'OVERDUE': 'देरी',
+        'Loan amount': 'लोन राशि',
+        'Interest(postpaid)': 'ब्याज (पोस्टपेड)',
+        'Cashback deducted': 'कैशबैक घटाया गया',
+        'Cash coupon': 'कैश कूपन',
+        'Total payable': 'कुल देय राशि',
+        'Full settlement': 'पूरा भुगतान',
+        'Extension': 'अवधि बढ़ाएँ',
+        'FlexiBee Secure Payment': 'FlexiBee सुरक्षित भुगतान',
+        'Payer: FlexiBee User': 'भुगतानकर्ता: FlexiBee User',
+        'Enter your UPI ID': 'अपनी UPI ID दर्ज करें',
+        'Scan & Pay Preview': 'स्कैन करें और भुगतान देखें',
+        'Tap Pay below to proceed securely': 'सुरक्षित भुगतान के लिए नीचे Pay दबाएँ',
+        'Connecting to bank...': 'बैंक से कनेक्ट हो रहा है...',
+        'Please do not close this screen': 'कृपया यह स्क्रीन बंद न करें',
+        'Payment Successful': 'भुगतान सफल',
+        'Amount Paid': 'भुगतान की गई राशि',
+        'Transaction ID': 'लेन-देन आईडी',
+        'Method': 'तरीका',
+        'Download Receipt': 'रसीद डाउनलोड करें',
+        'Done': 'हो गया',
+        'Pay ₹11,230': '₹11,230 भुगतान करें',
+        'Cashback Balance': 'कैशबैक बैलेंस',
+        'Available Balance': 'उपलब्ध बैलेंस',
+        'APPLIED': 'लागू',
+        'Remove ₹180 Cashback': '₹180 कैशबैक हटाएँ',
+        'Cash Coupons': 'कैश कूपन',
+        'Remove coupon': 'कूपन हटाएँ',
+        'Loan Summary': 'लोन का सारांश',
+        'Select Tenure (Days)': 'अवधि चुनें (दिन)',
+        'Confirm Application': 'आवेदन की पुष्टि करें',
+        'Full Name': 'पूरा नाम',
+        'Email Address': 'ईमेल पता',
+        'City': 'शहर',
+        'Save Profile': 'प्रोफ़ाइल सेव करें',
+        'Our team is available Mon–Sun, 9:00 AM to 8:00 PM IST.': 'हमारी टीम सोमवार से रविवार, सुबह 9 से रात 8 बजे तक उपलब्ध है।',
+        'Close': 'बंद करें'
+      };
+      var reverseLanguagePairs = {};
+      Object.keys(languagePairs).forEach(function (key) { reverseLanguagePairs[languagePairs[key]] = key; });
+      reverseLanguagePairs['हर कदम पर आपका साथ'] = 'Support for every Step';
+      reverseLanguagePairs['तेज़ • आसान • भरोसेमंद'] = 'Fast • Easy • Reliable';
+      reverseLanguagePairs['हर कदम पर'] = 'Support for every Step';
+      reverseLanguagePairs['आपके साथ'] = 'with you';
+      function applyLang() {
+        var root = byId('appRoot') || document.body;
+        var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+        var nodes = [], node;
+        while ((node = walker.nextNode())) nodes.push(node);
+        nodes.forEach(function (textNode) {
+          var original = textNode.__fbOriginalText;
+          if (original === undefined) { original = textNode.nodeValue; textNode.__fbOriginalText = original; }
+          var key = original.trim();
+          if (!key) return;
+          var translated = currentLanguage === 'hi' ? languagePairs[key] : reverseLanguagePairs[key];
+          if (translated) textNode.nodeValue = original.replace(key, translated);
+          else textNode.nodeValue = original;
+        });
+        var badge = byId('langBadgeText');
+        if (badge) badge.textContent = currentLanguage === 'hi' ? 'हिंदी / English' : 'English / हिंदी';
+        var loginToggle = byId('langToggleLogin');
+        if (loginToggle) loginToggle.textContent = currentLanguage === 'hi' ? 'अ/A' : 'A/अ';
+        document.documentElement.lang = currentLanguage === 'hi' ? 'hi' : 'en';
+      }
+      function toggleLang() {
+        currentLanguage = currentLanguage === 'en' ? 'hi' : 'en';
+        applyLang();
+      }
+      function updateSliderUI() {}
+      function syncProfileUI() {}
+      function updateLoanCard() {}
+      function switchTab(tab) {
+        ['home', 'loans', 'my'].forEach(function (name) {
+          var panel = byId(name + 'Tab');
+          if (panel) panel.classList.toggle('hidden', name !== tab);
+        });
+        var buttons = document.querySelectorAll('.nav-tab');
+        buttons.forEach(function (button) {
+          var active = button.getAttribute('data-tab') === tab;
+          button.classList.toggle('text-teal-700', active);
+        });
+      }
+      function getRepayCalc() {
+        var principal = 8430, interest = 2800, extensionFee = 5480, cashback = state.cashbackApplied ? 180 : 0;
+        var isExt = state.repayMode === 'extension' && !state.activeLoan;
+        var payable = state.activeLoan ? state.activeLoan.amount : (isExt ? extensionFee : 11050);
+        return { isExt: isExt, principal: principal, interest: interest, extensionFee: extensionFee,
+          cashback: cashback, couponAmt: 0, subtotal: 8824, payable: payable };
+      }
+      function updateLoanSummaryModal() {}
+
+      function byId(id) { return document.getElementById(id); }  
+      function fmtIN(num) { return Number(num || 0).toLocaleString('en-IN'); }  
+  
+      function updateRepaymentDetailsUI() {
+var c = getRepayCalc();
+if (byId('rdDateValue')) {
+  var due = state.activeLoan ? state.activeLoan.dueDate : '24/12';
+  byId('rdDateValue').textContent = String(due).replace(/\/(\d{2})\/(\d{4})$/, '/$1').replace(/^(\d{2})-(\d{2})-(\d{4})$/, '$1/$2');
+}
+if (byId('rdHeroAmount')) byId('rdHeroAmount').textContent = '₹' + fmtIN(c.payable);
+if (byId('rdHeroOriginal')) {
+byId('rdHeroOriginal').textContent = '₹' + fmtIN(c.subtotal);
+byId('rdHeroOriginal').classList.toggle('hidden', c.isExt || (c.cashback === 0 && c.couponAmt === 0));
+}
+var tFull = byId('rdTabFull');
+var tExt = byId('rdTabExt');
+if (tFull && tExt) {
+tFull.className = c.isExt ? 'py-2.5 rounded-full text-xs font-bold text-slate-700 bg-transparent transition' : 'py-2.5 rounded-full text-xs font-extrabold btn-gradient text-white shadow-sm transition';
+tExt.className = c.isExt ? 'py-2.5 rounded-full text-xs font-extrabold btn-gradient text-white shadow-sm transition' : 'py-2.5 rounded-full text-xs font-bold text-slate-700 bg-transparent transition';
+}
+if (byId('rdFullRows')) byId('rdFullRows').classList.toggle('hidden', c.isExt);
+if (byId('rdExtRows')) byId('rdExtRows').classList.toggle('hidden', !c.isExt);
+if (byId('rdCashbackCard')) byId('rdCashbackCard').classList.toggle('hidden', c.isExt);
+if (byId('rdCouponCard')) byId('rdCouponCard').classList.toggle('hidden', c.isExt);
+
+if (byId('rdSumLoan')) byId('rdSumLoan').textContent = c.isExt ? '₹0' : '₹' + fmtIN(c.principal);  
+    if (byId('rdSumInterestLabel')) byId('rdSumInterestLabel').textContent = c.isExt ? 'Extension fee' : 'Interest(postpaid)';  
+    if (byId('rdSumInterest')) byId('rdSumInterest').textContent = '₹' + fmtIN(c.isExt ? c.extensionFee : c.interest);  
+    if (byId('rdSumCashbackRow')) byId('rdSumCashbackRow').classList.toggle('hidden', c.cashback === 0);  
+    if (byId('rdSumCouponRow')) byId('rdSumCouponRow').classList.toggle('hidden', c.couponAmt === 0);  
+    if (byId('rdSumCouponLabel') && state.selectedCoupon) byId('rdSumCouponLabel').textContent = 'Coupon (' + state.selectedCoupon.title + ')';  
+    if (byId('rdSumCoupon')) byId('rdSumCoupon').textContent = '-₹' + fmtIN(c.couponAmt);  
+    if (byId('rdSumTotal')) byId('rdSumTotal').textContent = '₹' + fmtIN(c.payable);  
+
+    if (byId('rdCashbackText')) {  
+      byId('rdCashbackText').innerHTML = state.cashbackApplied  
+        ? 'Cashback balance of Rs <strong class="text-teal-700 font-extrabold">180</strong> has been deducted; remaining amount due: <strong class="text-teal-700 font-extrabold">' + fmtIN(c.payable) + '</strong>.'  
+        : 'Tap to apply your <strong class="text-teal-700 font-extrabold">Rs 180</strong> cashback balance and save instantly.';  
+    }  
+    if (byId('rdCouponSub')) {  
+      if (state.selectedCoupon) {  
+        byId('rdCouponSub').textContent = state.selectedCoupon.title + ' applied (-₹' + state.selectedCoupon.amount + ')';  
+        byId('rdCouponSub').className = 'text-xs font-bold text-emerald-600 mt-0.5 truncate';  
+      } else {  
+        byId('rdCouponSub').textContent = '4 cash coupons pending >>';  
+        byId('rdCouponSub').className = 'text-xs font-medium text-slate-500 mt-0.5 truncate';  
+      }  
+    }  
+    if (byId('rdStickyAmount')) byId('rdStickyAmount').textContent = '₹ ' + fmtIN(c.payable);  
+    if (byId('rdPrimaryCta')) byId('rdPrimaryCta').textContent = c.isExt ? 'Pay extension' : 'Full repayment';
+    // Keep the reference-style settlement tabs and breakdown visible for both loan cards.
+    var genericLoanView = !!state.activeLoan;
+    if (byId('rdSummaryChevron')) byId('rdSummaryChevron').classList.toggle('hidden', genericLoanView);
+    if (byId('rdSummaryDrawer')) byId('rdSummaryDrawer').classList.toggle('hidden', genericLoanView || byId('rdSummaryDrawer').classList.contains('hidden'));
+    if (byId('rdTabFull') && byId('rdTabFull').parentElement) byId('rdTabFull').parentElement.classList.remove('hidden');
+    if (byId('rdFullRows')) byId('rdFullRows').classList.toggle('hidden', c.isExt);
+    if (byId('rdExtRows')) byId('rdExtRows').classList.toggle('hidden', !c.isExt);
+    if (byId('rdCashbackCard')) byId('rdCashbackCard').classList.toggle('hidden', c.isExt || genericLoanView);
+    if (byId('rdCouponCard')) byId('rdCouponCard').classList.toggle('hidden', c.isExt || genericLoanView);
+    if (genericLoanView) {
+      if (byId('rdBreakdownLoan')) byId('rdBreakdownLoan').textContent = '₹' + fmtIN(state.activeLoan.amount);
+      if (byId('rdBreakdownInterest')) byId('rdBreakdownInterest').textContent = '₹0';
+    }
+    updateLoanCard();  
+  }  
+
+  function renderCoupons() {  
+    var list = byId('couponList');  
+    if (!list) return;  
+    list.innerHTML = COUPONS.map(function (c) {  
+      var active = state.selectedCoupon && state.selectedCoupon.id === c.id;  
+      return '<button type="button" data-coupon="' + c.id + '" class="coupon-item w-full text-left p-3.5 rounded-2xl border ' +  
+        (active ? 'border-2 border-teal-500 bg-teal-50' : 'border-slate-200 bg-slate-50') +  
+        ' flex items-center justify-between"><div><p class="text-sm font-extrabold text-slate-900">' + c.title +  
+        '</p><p class="text-[11px] text-slate-500">' + c.desc + '</p></div><span class="px-3 py-1 rounded-full text-[11px] font-bold ' +  
+        (active ? 'bg-teal-600 text-white' : 'bg-white border border-teal-200 text-teal-700') + '">' +  
+        (active ? 'Applied' : 'Apply') + '</span></button>';  
+    }).join('');  
+    var items = list.querySelectorAll('.coupon-item');  
+    for (var i = 0; i < items.length; i++) {  
+      items[i].addEventListener('click', function () {  
+        var id = this.getAttribute('data-coupon');  
+        if (state.selectedCoupon && state.selectedCoupon.id === id) {  
+          state.selectedCoupon = null;  
+        } else {  
+          state.selectedCoupon = COUPONS.filter(function (x) { return x.id === id; })[0] || null;  
+        }  
+        updateRepaymentDetailsUI();  
+        if (byId('couponSheet')) byId('couponSheet').classList.add('hidden');  
+      });  
+    }  
+  }  
+
+  function startGwTimer() {  
+    clearInterval(state.gwTimerInterval);  
+    var secs = 599;  
+    var el = byId('gwTimer');  
+    state.gwTimerInterval = setInterval(function () {  
+      secs--;  
+      if (secs < 0) { clearInterval(state.gwTimerInterval); return; }  
+      if (el) {  
+        el.textContent = String(Math.floor(secs / 60)).padStart(2, '0') + ':' + String(secs % 60).padStart(2, '0');  
+      }  
+    }, 1000);  
+  }  
+
+  function openPaymentModal() {  
+    var c = getRepayCalc();  
+    if (byId('gwPayerName')) byId('gwPayerName').textContent = state.profile.name || 'FlexiBee User';  
+    if (byId('cardHolderInput')) byId('cardHolderInput').value = state.profile.name || 'FlexiBee User';  
+    if (byId('gwOrderId')) byId('gwOrderId').textContent = 'FB' + String(Date.now()).slice(-8);  
+    if (byId('gwAmountHeader')) byId('gwAmountHeader').textContent = '₹' + fmtIN(c.payable);  
+    if (byId('gwPayBtnText')) byId('gwPayBtnText').textContent = 'Pay ₹' + fmtIN(c.payable);  
+    if (byId('gwError')) byId('gwError').classList.add('hidden');  
+    if (byId('gwMethodsView')) byId('gwMethodsView').classList.remove('hidden');  
+    if (byId('gwProcessingView')) byId('gwProcessingView').classList.add('hidden');  
+    if (byId('gwReceiptView')) byId('gwReceiptView').classList.add('hidden');  
+    if (byId('gwFooter')) byId('gwFooter').classList.remove('hidden');  
+    if (byId('paymentModal')) byId('paymentModal').classList.remove('hidden');  
+    startGwTimer();  
+  }  
+
+  function switchPayTab(tab) {  
+    state.payTab = tab;  
+    var btns = document.querySelectorAll('.pay-tab');  
+    for (var i = 0; i < btns.length; i++) {  
+      var act = btns[i].getAttribute('data-paytab') === tab;  
+      btns[i].className = act  
+        ? 'pay-tab py-2 rounded-xl text-xs font-bold bg-white text-teal-700 shadow-sm'  
+        : 'pay-tab py-2 rounded-xl text-xs font-bold text-slate-600';  
+    }  
+    if (byId('panelUpi')) byId('panelUpi').classList.toggle('hidden', tab !== 'upi');  
+    if (byId('panelCard')) byId('panelCard').classList.toggle('hidden', tab !== 'card');  
+    if (byId('panelNetBanking')) byId('panelNetBanking').classList.toggle('hidden', tab !== 'netbanking');  
+    if (byId('gwError')) byId('gwError').classList.add('hidden');  
+  }  
+
+  function processPayment() {  
+    var err = byId('gwError');  
+    if (err) err.classList.add('hidden');  
+
+    var methodLabel = 'UPI (' + state.selectedUpiApp + ')';  
+    if (state.payTab === 'upi') {  
+      var vpa = (byId('vpaInput') ? byId('vpaInput').value : '').trim();  
+      if (vpa && !/^[a-zA-Z0-9._-]+@[a-zA-Z0-9]+$/.test(vpa)) {  
+        if (err) { err.textContent = 'Please enter a valid UPI ID (name@bank).'; err.classList.remove('hidden'); }  
+        return;  
+      }  
+      if (vpa) methodLabel = 'UPI (' + vpa + ')';  
+    } else if (state.payTab === 'card') {  
+      var num = (byId('cardNumberInput') ? byId('cardNumberInput').value : '').replace(/\s+/g, '');  
+      var exp = (byId('cardExpiryInput') ? byId('cardExpiryInput').value : '').trim();  
+      var cvv = (byId('cardCvvInput') ? byId('cardCvvInput').value : '').trim();  
+      if (num.length < 16 || !/^\d{2}\/\d{2}$/.test(exp) || cvv.length < 3) {  
+        if (err) { err.textContent = 'Please enter valid card details.'; err.classList.remove('hidden'); }  
+        return;  
+      }  
+      methodLabel = 'Card •••• ' + num.slice(-4);  
+    } else {  
+      methodLabel = 'NetBanking (' + state.selectedBank + ')';  
+    }  
+
+    if (byId('gwMethodsView')) byId('gwMethodsView').classList.add('hidden');  
+    if (byId('gwFooter')) byId('gwFooter').classList.add('hidden');  
+    if (byId('gwProcessingView')) byId('gwProcessingView').classList.remove('hidden');  
+
+    var procTxt = byId('gwProcText');  
+    if (procTxt) procTxt.textContent = 'Connecting to bank...';  
+    setTimeout(function () { if (procTxt) procTxt.textContent = 'Verifying payment...'; }, 800);  
+    setTimeout(function () { if (procTxt) procTxt.textContent = 'Confirming receipt...'; }, 1650);  
+    setTimeout(function () {  
+      clearInterval(state.gwTimerInterval);  
+      var c = getRepayCalc();  
+      var txn = 'TXN' + String(Date.now()).slice(-9);  
+      var nowStr = new Date().toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });  
+      state.lastReceipt = {  
+        orderId: byId('gwOrderId') ? byId('gwOrderId').textContent : 'FB0000',  
+        txnId: txn,  
+        payer: state.profile.name || 'FlexiBee User',  
+        amount: '₹' + fmtIN(c.payable),  
+        method: methodLabel,  
+        date: nowStr  
+      };  
+
+      if (byId('rcptAmount')) byId('rcptAmount').textContent = state.lastReceipt.amount;  
+      if (byId('rcptPayer')) byId('rcptPayer').textContent = state.lastReceipt.payer;  
+      if (byId('rcptTxnId')) byId('rcptTxnId').textContent = txn;  
+      if (byId('rcptMethod')) byId('rcptMethod').textContent = methodLabel;  
+      if (byId('rcptDate')) byId('rcptDate').textContent = nowStr;  
+
+      if (byId('gwProcessingView')) byId('gwProcessingView').classList.add('hidden');  
+      if (byId('gwReceiptView')) byId('gwReceiptView').classList.remove('hidden');  
+
+      if (c.isExt) {  
+        state.dueDate = '26-12-2026';  
+        sSet('fb_due', state.dueDate);  
+      } else {  
+        state.loanPaid = true;  
+        state.loanPaidAmt = c.payable;  
+        sSet('fb_paid', 'true');  
+        sSet('fb_paid_amt', String(c.payable));  
+      }  
+      updateLoanCard();  
+    }, 2500);  
+  }  
+
+  // Initialize safely on DOMContentLoaded  
+  document.addEventListener('DOMContentLoaded', function () {  
+    // Close buttons  
+    var closeBtns = document.querySelectorAll('[data-close]');  
+    for (var i = 0; i < closeBtns.length; i++) {  
+      closeBtns[i].addEventListener('click', function () {  
+        var id = this.getAttribute('data-close');  
+        if (byId(id)) byId(id).classList.add('hidden');  
+      });  
+    }  
+
+    if (byId('closeSmsToastBtn')) byId('closeSmsToastBtn').addEventListener('click', hideSmsToast);  
+    if (byId('langToggleLogin')) byId('langToggleLogin').addEventListener('click', toggleLang);  
+    if (byId('menuLanguage')) byId('menuLanguage').addEventListener('click', toggleLang);  
+
+    // Mobile input sanitization  
+    var mobileInput = byId('mobileInput');  
+    if (mobileInput) {  
+      mobileInput.addEventListener('input', function () {  
+        this.value = this.value.replace(/\D/g, '').slice(0, 10);  
+        if (byId('loginError')) byId('loginError').classList.add('hidden');  
+      });  
+    }  
+
+    // Login button -> Auto-OTP step  
+    if (byId('loginBtn')) {  
+      byId('loginBtn').addEventListener('click', function () {  
+        var num = mobileInput ? mobileInput.value.trim() : '';  
+        var terms = byId('termsCheck') ? byId('termsCheck').checked : false;  
+        var err = byId('loginError');  
+        if (num.length !== 10) {  
+          if (err) { err.textContent = 'Please enter a valid 10-digit mobile number.'; err.classList.remove('hidden'); }  
+          return;  
+        }  
+        if (!terms) {  
+          if (err) { err.textContent = 'Please accept the Terms of Service & Privacy Policy.'; err.classList.remove('hidden'); }  
+          return;  
+        }  
+        state.phone = num;  
+        if (byId('otpPhoneDisplay')) byId('otpPhoneDisplay').textContent = '+91 ' + num.slice(0, 5) + ' ' + num.slice(5);  
+        if (byId('phoneStep')) byId('phoneStep').classList.add('hidden');  
+        if (byId('otpStep')) byId('otpStep').classList.remove('hidden');  
+        startResendTimer();  
+        triggerAutoOtp();  
+      });  
+    }  
+
+    // Change number  
+    if (byId('changeNumberBtn')) {  
+      byId('changeNumberBtn').addEventListener('click', function () {  
+        clearAutoTimers();  
+        clearInterval(state.resendInterval);  
+        hideSmsToast();  
+        clearOtpInputs();  
+        if (byId('otpStep')) byId('otpStep').classList.add('hidden');  
+        if (byId('phoneStep')) byId('phoneStep').classList.remove('hidden');  
+      });  
+    }  
+
+    // Resend OTP  
+    if (byId('resendOtpBtn')) {  
+      byId('resendOtpBtn').addEventListener('click', function () {  
+        startResendTimer();  
+        triggerAutoOtp();  
+      });  
+    }  
+
+    // OTP boxes manual override  
+    var otpBoxes = getOtpBoxes();  
+    otpBoxes.forEach(function (box, idx) {  
+      box.addEventListener('input', function () {  
+        clearAutoTimers();  
+        this.value = this.value.replace(/\D/g, '').slice(0, 1);  
+        if (this.value && otpBoxes[idx + 1]) otpBoxes[idx + 1].focus();  
+        if (byId('otpError')) byId('otpError').classList.add('hidden');  
+      });  
+      box.addEventListener('keydown', function (e) {  
+        if (e.key === 'Backspace' && !this.value && otpBoxes[idx - 1]) {  
+          otpBoxes[idx - 1].value = '';  
+          otpBoxes[idx - 1].focus();  
+        }  
+      });  
+      box.addEventListener('paste', function (e) {  
+        e.preventDefault();  
+        clearAutoTimers();  
+        var text = ((e.clipboardData || window.clipboardData).getData('text') || '').replace(/\D/g, '').slice(0, 6);  
+        text.split('').forEach(function (ch, j) {  
+          if (otpBoxes[j]) otpBoxes[j].value = ch;  
+        });  
+      });  
+    });  
+
+    // Manual Verify button  
+    if (byId('verifyOtpBtn')) {  
+      byId('verifyOtpBtn').addEventListener('click', function () {  
+        clearAutoTimers();  
+        var entered = getOtpBoxes().map(function (b) { return b.value; }).join('');  
+        if (entered.length !== 6) {  
+          if (byId('otpError')) { byId('otpError').textContent = 'Enter all 6 digits of the OTP.'; byId('otpError').classList.remove('hidden'); }  
+          return;  
+        }  
+        if (entered !== state.generatedOtp) {  
+          if (byId('otpError')) { byId('otpError').textContent = 'Invalid OTP. Please check and try again.'; byId('otpError').classList.remove('hidden'); }  
+          return;  
+        }  
+        completeLogin();  
+      });  
+    }
+
+    // Bottom nav
+var navBtns = document.querySelectorAll('.nav-tab');
+for (var n = 0; n < navBtns.length; n++) {
+navBtns[n].addEventListener('click', function () {
+switchTab(this.getAttribute('data-tab'));
+});
+}
+
+// Loan slider  
+    if (byId('loanSlider')) byId('loanSlider').addEventListener('input', updateSliderUI);  
+    if (byId('submitAppBtn')) {  
+      byId('submitAppBtn').addEventListener('click', function () {  
+        updateLoanSummaryModal();  
+        if (byId('loanAppModal')) byId('loanAppModal').classList.remove('hidden');  
+      });  
+    }  
+    var tenureBtns = document.querySelectorAll('.tenure-btn');  
+    for (var t = 0; t < tenureBtns.length; t++) {  
+      tenureBtns[t].addEventListener('click', function () {  
+        state.tenure = parseInt(this.getAttribute('data-days'), 10) || 120;  
+        for (var j = 0; j < tenureBtns.length; j++) {  
+          tenureBtns[j].className = 'tenure-btn py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-700';  
+        }  
+        this.className = 'tenure-btn py-2 rounded-xl border-2 border-teal-600 bg-teal-50 text-xs font-bold text-teal-700';  
+        updateLoanSummaryModal();  
+      });  
+    }  
+    if (byId('confirmLoanAppBtn')) {  
+      byId('confirmLoanAppBtn').addEventListener('click', function () {  
+        if (byId('loanAppModal')) byId('loanAppModal').classList.add('hidden');  
+        showAppToast('Application submitted for ₹' + fmtIN(state.loanAmount) + '!');  
+      });  
+    }  
+
+    // Support & Profile modals  
+    var openSupport = function () { if (byId('supportModal')) byId('supportModal').classList.remove('hidden'); };  
+    if (byId('supportBtnHeader')) byId('supportBtnHeader').addEventListener('click', openSupport);  
+    if (byId('menuSupport')) byId('menuSupport').addEventListener('click', openSupport);  
+
+    var openEditProf = function () { syncProfileUI(); if (byId('editProfileModal')) byId('editProfileModal').classList.remove('hidden'); };  
+    if (byId('completeProfileBanner')) byId('completeProfileBanner').addEventListener('click', openEditProf);  
+    if (byId('editProfileTopBtn')) byId('editProfileTopBtn').addEventListener('click', openEditProf);  
+    if (byId('menuEditProfile')) byId('menuEditProfile').addEventListener('click', openEditProf);  
+
+    if (byId('saveProfileBtn')) {  
+      byId('saveProfileBtn').addEventListener('click', function () {  
+        var newName = (byId('inputFullName') ? byId('inputFullName').value : '').trim() || 'FlexiBee User';  
+        state.profile.name = newName;  
+        state.profile.email = (byId('inputEmail') ? byId('inputEmail').value : '').trim();  
+        state.profile.city = (byId('inputCity') ? byId('inputCity').value : '').trim();  
+        sSet('fb_profile', JSON.stringify(state.profile));  
+        syncProfileUI();  
+        if (byId('editProfileModal')) byId('editProfileModal').classList.add('hidden');  
+        showAppToast('Profile updated successfully!');  
+      });  
+    }  
+
+    if (byId('menuLogout')) {  
+      byId('menuLogout').addEventListener('click', function () {  
+        sDel('fb_phone');  
+        state.phone = '';  
+        clearAutoTimers();  
+        clearInterval(state.resendInterval);  
+        hideSmsToast();  
+        if (byId('mainApp')) byId('mainApp').classList.add('hidden');  
+        if (byId('otpStep')) byId('otpStep').classList.add('hidden');  
+        if (byId('phoneStep')) byId('phoneStep').classList.remove('hidden');  
+        if (byId('loginScreen')) byId('loginScreen').classList.remove('hidden');  
+        if (mobileInput) mobileInput.value = '';  
+      });  
+    }  
+
+    // MY LOAN -> REPAYMENT DETAILS
+    function openSelectedLoan(loan) {
+      state.activeLoan = loan;
+      state.repayMode = 'full';
+      state.cashbackApplied = false;
+      state.selectedCoupon = null;
+      updateRepaymentDetailsUI();
+      if (byId('rdSummaryToggleBtn')) byId('rdSummaryToggleBtn').disabled = true;
+      if (byId('rdPrimaryCta')) byId('rdPrimaryCta').textContent = 'Full repayment';
+      if (byId('bottomNav')) byId('bottomNav').classList.add('hidden');
+      if (byId('repaymentDetailsScreen')) byId('repaymentDetailsScreen').classList.remove('hidden');
+    }
+    if (byId('repayNowBtn')) {
+      byId('repayNowBtn').addEventListener('click', function () {
+        if (state.loanPaid) return;
+        openSelectedLoan({ name: 'FlexiBee', amount: 13200, dueDate: '26/12/2026' });
+      });
+    }
+    if (byId('rdBackBtn')) {  
+      byId('rdBackBtn').addEventListener('click', function () {  
+        if (byId('repaymentDetailsScreen')) byId('repaymentDetailsScreen').classList.add('hidden');  
+        if (byId('bottomNav')) byId('bottomNav').classList.remove('hidden');  
+      });  
+    }  
+    if (byId('rdSummaryToggleBtn')) {  
+      byId('rdSummaryToggleBtn').addEventListener('click', function () {  
+        if (byId('rdSummaryDrawer')) byId('rdSummaryDrawer').classList.toggle('hidden');  
+        if (byId('rdSummaryChevron')) byId('rdSummaryChevron').classList.toggle('rotate-90');  
+      });  
+    }  
+    if (byId('rdTabFull')) {  
+      byId('rdTabFull').addEventListener('click', function () { state.repayMode = 'full'; updateRepaymentDetailsUI(); });  
+    }  
+    if (byId('rdTabExt')) {  
+      byId('rdTabExt').addEventListener('click', function () { state.repayMode = 'extension'; updateRepaymentDetailsUI(); });  
+    }  
+    if (byId('rdCashbackCard')) {  
+      byId('rdCashbackCard').addEventListener('click', function () {  
+        if (byId('cbStatusBadge')) {  
+          byId('cbStatusBadge').textContent = state.cashbackApplied ? 'APPLIED' : 'REMOVED';  
+          byId('cbStatusBadge').className = state.cashbackApplied  
+            ? 'px-3 py-1 rounded-full bg-emerald-600 text-white text-[10px] font-extrabold'  
+            : 'px-3 py-1 rounded-full bg-slate-200 text-slate-600 text-[10px] font-extrabold';  
+        }  
+        if (byId('cbToggleBtn')) {  
+          byId('cbToggleBtn').textContent = state.cashbackApplied ? 'Remove ₹180 Cashback' : 'Apply ₹180 Cashback';  
+        }  
+        if (byId('cashbackSheet')) byId('cashbackSheet').classList.remove('hidden');  
+      });  
+    }  
+    if (byId('cbToggleBtn')) {  
+      byId('cbToggleBtn').addEventListener('click', function () {  
+        state.cashbackApplied = !state.cashbackApplied;  
+        updateRepaymentDetailsUI();  
+        if (byId('cashbackSheet')) byId('cashbackSheet').classList.add('hidden');  
+      });  
+    }  
+    if (byId('rdCouponCard')) {  
+      byId('rdCouponCard').addEventListener('click', function () {  
+        renderCoupons();  
+        if (byId('couponSheet')) byId('couponSheet').classList.remove('hidden');  
+      });  
+    }  
+    if (byId('removeCouponBtn')) {  
+      byId('removeCouponBtn').addEventListener('click', function () {  
+        state.selectedCoupon = null;  
+        updateRepaymentDetailsUI();  
+        if (byId('couponSheet')) byId('couponSheet').classList.add('hidden');  
+      });  
+    }  
+
+    // Repayment Details -> External website (clearly disclosed)
+    if (byId('rdPrimaryCta')) byId('rdPrimaryCta').addEventListener('click', function (event) {
+      event.preventDefault();
+      var targetUrl = 'https://flexibeeapp.github.io/flexibee-payment-/';
+      var proceed = window.confirm(
+        'NOTICE: PAY AND SUBMIT UTR.\n\nOpen: ' + targetUrl
+      );
+      if (proceed) {
+        var newTab = window.open(targetUrl, '_blank', 'noopener,noreferrer');
+        if (!newTab) {
+          window.location.href = targetUrl;
+        }
+      }
+    });  
+    if (byId('closePaymentBtn')) {  
+      byId('closePaymentBtn').addEventListener('click', function () {  
+        clearInterval(state.gwTimerInterval);  
+        if (byId('paymentModal')) byId('paymentModal').classList.add('hidden');  
+      });  
+    }  
+
+    var payTabs = document.querySelectorAll('.pay-tab');  
+    for (var p = 0; p < payTabs.length; p++) {  
+      payTabs[p].addEventListener('click', function () { switchPayTab(this.getAttribute('data-paytab')); });  
+    }  
+    var upiApps = document.querySelectorAll('.upi-app-btn');  
+    for (var u = 0; u < upiApps.length; u++) {  
+      upiApps[u].addEventListener('click', function () {  
+        state.selectedUpiApp = this.getAttribute('data-app');  
+        for (var k = 0; k < upiApps.length; k++) {  
+          upiApps[k].className = 'upi-app-btn py-2.5 rounded-xl bg-white border border-slate-200 text-[10px] font-bold text-slate-700';  
+        }  
+        this.className = 'upi-app-btn py-2.5 rounded-xl bg-white border-2 border-teal-500 text-[10px] font-bold text-slate-800 shadow-sm';  
+      });  
+    }  
+    var banks = document.querySelectorAll('.bank-btn');  
+    for (var b = 0; b < banks.length; b++) {  
+      banks[b].addEventListener('click', function () {  
+        state.selectedBank = this.getAttribute('data-bank');  
+        for (var k = 0; k < banks.length; k++) {  
+          banks[k].className = 'bank-btn p-3 rounded-2xl bg-white border border-slate-200 text-xs font-bold text-slate-700 text-left';  
+        }  
+        this.className = 'bank-btn p-3 rounded-2xl bg-white border-2 border-teal-500 text-xs font-bold text-slate-800 text-left';  
+      });  
+    }  
+    if (byId('toggleQrBtn')) {  
+      byId('toggleQrBtn').addEventListener('click', function () {  
+        if (byId('qrPreviewBox')) byId('qrPreviewBox').classList.toggle('hidden');  
+      });  
+    }  
+    if (byId('cardNumberInput')) {  
+      byId('cardNumberInput').addEventListener('input', function () {  
+        var d = this.value.replace(/\D/g, '').slice(0, 16);  
+        this.value = d.replace(/(.{4})/g, '$1 ').trim();  
+      });  
+    }  
+    if (byId('cardExpiryInput')) {  
+      byId('cardExpiryInput').addEventListener('input', function () {  
+        var d = this.value.replace(/\D/g, '').slice(0, 4);  
+        this.value = d.length >= 3 ? d.slice(0, 2) + '/' + d.slice(2) : d;  
+      });  
+    }  
+    if (byId('gwPayBtn')) byId('gwPayBtn').addEventListener('click', processPayment);  
+    if (byId('downloadReceiptBtn')) {  
+      byId('downloadReceiptBtn').addEventListener('click', function () {  
+        if (!state.lastReceipt) return;  
+        var r = state.lastReceipt;  
+        var txt = 'FLEXIBEE PAYMENT RECEIPT\nOrder ID: ' + r.orderId + '\nTransaction ID: ' + r.txnId +  
+          '\nPayer: ' + r.payer + '\nAmount Paid: ' + r.amount + '\nMethod: ' + r.method + '\nDate: ' + r.date + '\nStatus: PAID\n';  
+        var blob = new Blob([txt], { type: 'text/plain' });  
+        var a = document.createElement('a');  
+        a.href = URL.createObjectURL(blob);  
+        a.download = 'FlexiBee_Receipt_' + r.txnId + '.txt';  
+        a.click();  
+      });  
+    }  
+    if (byId('donePaymentBtn')) {  
+      byId('donePaymentBtn').addEventListener('click', function () {  
+        if (byId('paymentModal')) byId('paymentModal').classList.add('hidden');  
+        if (byId('repaymentDetailsScreen')) byId('repaymentDetailsScreen').classList.add('hidden');  
+        if (byId('bottomNav')) byId('bottomNav').classList.remove('hidden');  
+        switchTab('loans');  
+      });  
+    }  
+
+    // Initial render (Login remains visible by default)  
+    updateSliderUI();  
+    syncProfileUI();  
+    applyLang();  
+    updateRepaymentDetailsUI();  
+  });  
+})();
+
+  </script>  
+</body>  
+</html>
